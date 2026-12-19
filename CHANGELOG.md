@@ -10,6 +10,7 @@
 - Evidence fields, digests, schema versions and the handoff contract do not
   change. The limitation code `not_ledger_finance_input` and the release key
   `ledger` keep their spelling, because other tools read them.
+- Earlier changelog entries keep the former name as written at the time.
 
 ## 0.5.0: Trend fields for few cohorts and an export inspector (2026-12-10)
 
@@ -98,7 +99,7 @@
 
 ### Added
 
-- A standalone verifier, `assay-verify`, that ships as one file. An
+- A standalone verifier, `diffusionledger-verify`, that ships as one file. An
   auditor can run it alone. It reads files only and recomputes the analysis,
   the grade, the wording and the digests from the observations in the pack.
 - An independence and standards note. Cost data is context, never a benefit
@@ -161,7 +162,7 @@
   deterministic fallback applies whenever model output is unavailable or
   malformed.
 - A synthetic aggregate handoff contract shared with Asterward Relay.
-- An installable Python package, a `assay` command, and a guided
+- An installable Python package, a `diffusionledger` command, and a guided
   offline Windows demonstration.
 - Synthetic fixtures, golden output and a standard library test suite.
 
@@ -169,7 +170,7 @@
 
 - All data in this repository is synthetic. It demonstrates processing, not
   verified financial benefit.
-- `assets/assay-cover.png` shows the earlier Assay name.
+- `assets/diffusionledger-cover.png` shows the earlier DiffusionLedger name.
   Run `tools/generate_project_image.ps1` on Windows to regenerate it.
 - One known test failure remains in `tests/test_golden.py`. The generated pack
   no longer matches the stored golden output. It will be resolved in a later
