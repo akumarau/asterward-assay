@@ -185,7 +185,7 @@ def _csv_rows(data: bytes, role: str) -> list[dict[str, str]]:
 
 
 def validate_cost(value: object, usage_keys: set[tuple[str, str]]) -> dict[str, object]:
-    """Validate sidecar context without turning it into ledger authority."""
+    """Validate sidecar context without turning it into Assay authority."""
     cost = _object(
         value, {"schema_version", "data_classification", "billing_basis", "coverage", "rows", "limitations"},
         "Cost context",

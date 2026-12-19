@@ -393,7 +393,7 @@
       "fontSize": 16,
       "fontFamily": 2,
       "strokeColor": "#000000",
-      "text": "Ledger handoff importer\nValidate bounded snapshots\nNo reopening changed inputs",
+      "text": "Assay handoff importer\nValidate bounded snapshots\nNo reopening changed inputs",
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "br-import"
@@ -504,7 +504,7 @@
       "fontSize": 16,
       "fontFamily": 2,
       "strokeColor": "#000000",
-      "text": "Existing ledger core\nSame privacy and schema 2.0\nDeterministic evidence",
+      "text": "Existing Assay core\nSame privacy and schema 2.0\nDeterministic evidence",
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "br-ledger"
@@ -541,7 +541,7 @@
       "fontSize": 16,
       "fontFamily": 2,
       "strokeColor": "#000000",
-      "text": "Presenter and human reviewer\nSeparate cost and outcome views\nReview binds the ledger pack",
+      "text": "Presenter and human reviewer\nSeparate cost and outcome views\nReview binds the Assay pack",
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "br-review"

@@ -119,7 +119,7 @@ class SyntheticScenarioTests(unittest.TestCase):
         Under field registry 2.2.0 any review slope at or above zero graded
         Low, so these committed inputs graded Low despite a clear step down.
         """
-        from diffusionledger_core.api import (
+        from assay_core.api import (
             analyse_evidence,
             load_cycle_time_rows,
             load_plan,
@@ -145,7 +145,7 @@ class SyntheticScenarioTests(unittest.TestCase):
         """A pooled baseline median fails these inputs; cohort baselines pass."""
         import statistics
 
-        from diffusionledger_core.api import load_cycle_time_rows, load_plan
+        from assay_core.api import load_cycle_time_rows, load_plan
 
         folder = SCENARIO_ROOT / "mixed_cohort_levels"
         plan = load_plan(folder / "plan.json")
@@ -189,7 +189,7 @@ class SyntheticScenarioTests(unittest.TestCase):
         self.assertEqual({"Low", "Moderate"}, set(scenarios["few_cohorts_no_effect"]))
 
     def test_few_cohort_scenarios_hold_three_adopter_cohorts(self) -> None:
-        from diffusionledger_core.api import load_cycle_time_rows
+        from assay_core.api import load_cycle_time_rows
 
         for name in (
             "few_adopter_cohorts", "few_cohorts_prior_trend", "few_cohorts_no_effect"
@@ -206,7 +206,7 @@ class SyntheticScenarioTests(unittest.TestCase):
         real effect far more often than the own baseline basis does. This
         replays the first 100 sweep runs on both bases.
         """
-        from diffusionledger_core.analysis import (
+        from assay_core.analysis import (
             _baseline_trend_projection,
             _indexed_period_medians,
             _own_baseline_relative,

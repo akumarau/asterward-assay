@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1330" height="1350" viewBox="0 0 1330 1350" role="img" aria-labelledby="diagram-title diagram-desc">
-  <title id="diagram-title">Implemented prototype: Asterward Diffusion Ledger package architecture</title>
+  <title id="diagram-title">Implemented prototype: Asterward Assay package architecture</title>
   <desc id="diagram-desc">Implemented prototype boundaries, not enterprise deployment evidence. Editable Excalidraw source is supplied beside this SVG. Labels identify module responsibilities, data boundaries and failure paths.</desc>
   <rect width="1330" height="1350" fill="#ffffff" />
   <defs>
@@ -100,7 +100,7 @@
     <tspan x="1095.0" y="1126.0">No partial success artifacts</tspan>
   </text>
   <text id="dl-title" x="30" y="48" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="28" text-anchor="start">
-    <tspan x="30" y="48.0">Implemented prototype: Asterward Diffusion Ledger package architecture</tspan>
+    <tspan x="30" y="48.0">Implemented prototype: Asterward Assay package architecture</tspan>
   </text>
   <text id="dl-subtitle" x="30" y="111" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="start">
     <tspan x="30" y="111.0">Deterministic evidence remains authoritative. A model is never required.</tspan>

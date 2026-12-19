@@ -1,6 +1,6 @@
 # Intake adapters
 
-Asterward Diffusion Ledger reads one usage shape: five columns, one row per
+Asterward Assay reads one usage shape: five columns, one row per
 week and cohort. An intake adapter converts a vendor's usage export into that
 shape, so the evidence does not depend on which assistant an organisation
 bought or on Asterward Relay being installed.
@@ -41,8 +41,8 @@ baseline plan come from the organisation, as before.
 Convert an export, then analyse as usual:
 
 ```powershell
-diffusionledger convert-usage --producer usage-metrics-report --export .\organization-28-day.json --map .\intake_map.json --output .\usage.csv --report .\intake_report.json
-diffusionledger analyse --usage .\usage.csv --cycle-time .\cycle_time.csv --plan .\plan.json --output .\output
+assay convert-usage --producer usage-metrics-report --export .\organization-28-day.json --map .\intake_map.json --output .\usage.csv --report .\intake_report.json
+assay analyse --usage .\usage.csv --cycle-time .\cycle_time.csv --plan .\plan.json --output .\output
 ```
 
 Repeat `--export` to combine several files. Exit code 2 is a privacy refusal
@@ -52,7 +52,7 @@ Try it with the bundled synthetic exports:
 
 ```powershell
 python tools\synthetic_intake.py generate
-diffusionledger convert-usage --producer usage-dashboard-export --export .\data\intake\usage_dashboard_export\dashboard_export_by_week.csv --map .\data\intake\usage_dashboard_export\intake_map.json --output .\output\usage.csv
+assay convert-usage --producer usage-dashboard-export --export .\data\intake\usage_dashboard_export\dashboard_export_by_week.csv --map .\data\intake\usage_dashboard_export\intake_map.json --output .\output\usage.csv
 ```
 
 Both synthetic exports convert to the bundled synthetic usage aggregate byte
@@ -65,8 +65,8 @@ whether a real export has the shape they expect, without showing any of its
 content. Run it on the machine that holds the export.
 
 ```powershell
-diffusionledger inspect-export --export .\real-export.csv
-diffusionledger inspect-export --export .\real-export.json --output .\structure.json
+assay inspect-export --export .\real-export.csv
+assay inspect-export --export .\real-export.json --output .\structure.json
 ```
 
 The report holds:
@@ -117,8 +117,8 @@ samples, `usage-metrics-report-sample.v1` and
 `usage-dashboard-export-sample.v1`:
 
 ```powershell
-diffusionledger export-handoff --producer usage-metrics-report --fixture usage-metrics-report-sample.v1 --usage .\usage.csv --cycle-time .\cycle_time.csv --plan .\plan.json --output .\handoff
-diffusionledger analyse-handoff --bundle .\handoff --output .\evidence
+assay export-handoff --producer usage-metrics-report --fixture usage-metrics-report-sample.v1 --usage .\usage.csv --cycle-time .\cycle_time.csv --plan .\plan.json --output .\handoff
+assay analyse-handoff --bundle .\handoff --output .\evidence
 ```
 
 An adapter bundle has three artifacts and no cost context. Customer
@@ -220,14 +220,14 @@ neutral headers shown above.
 
 **Limits.**
 
-- **Week.** The export week runs Sunday to Saturday. The ledger uses ISO
+- **Week.** The export week runs Sunday to Saturday. Assay uses ISO
   weeks, Monday to Sunday. Each export week is reported under the ISO week of
   the following Monday, so six of its seven days fall in the named week. Align
   cycle time weeks the same way, or state the one day offset in the plan.
 - **Floor.** A mapped group with fewer than ten licensed people in any week
   is a privacy refusal for the whole conversion. The vendor's own minimum
   group size is not documented as applying to the export, so the adapter
-  enforces the ledger's floor itself.
+  enforces Assay's floor itself.
 - **Unlicensed activity.** Rows with zero enabled days are left out of every
   count and reported as a number.
 
@@ -258,8 +258,8 @@ map.
 
 ## Adding a producer
 
-1. Write an adapter in `diffusionledger_core/intake.py` and add it to `ADAPTERS`.
+1. Write an adapter in `assay_core/intake.py` and add it to `ADAPTERS`.
 2. Add synthetic exports to `tools/synthetic_intake.py` and regenerate.
 3. Register the producer and its approved sample fixture in
-   `diffusionledger_core/resources/fixture_catalog.json`.
+   `assay_core/resources/fixture_catalog.json`.
 4. Leave `handoff_protocol.py` alone. It reads the registry from the catalog.

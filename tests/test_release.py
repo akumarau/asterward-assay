@@ -55,9 +55,9 @@ class ReleaseArchiveTests(unittest.TestCase):
             namespace + "/__init__.py",
             namespace + "/resources/baseline_plan.json",
         }
-        if namespace == "diffusionledger_core":
+        if namespace == "assay_core":
             required.update({
-                "AGENTS.md", "diffusionledger.py", "requirements.txt",
+                "AGENTS.md", "assay.py", "requirements.txt",
                 "data/baseline_plan.json", "data/usage_aggregates.csv",
                 "data/cycle_time_aggregates.csv",
                 "data/refusal/usage_undersized.csv",
@@ -107,7 +107,7 @@ class ReleaseArchiveTests(unittest.TestCase):
                 self.assertEqual(self.mode, manifest["demo_mode"])
                 self.assertFalse(manifest["model_required"])
                 self.assertEqual(wheel.read_bytes(), archive.read(wheel.name))
-                if self.namespace == "diffusionledger_core":
+                if self.namespace == "assay_core":
                     self.assertEqual(
                         (ROOT / "data" / "baseline_plan.json").read_bytes(),
                         archive.read("data/baseline_plan.json"),

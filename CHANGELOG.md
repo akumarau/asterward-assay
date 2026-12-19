@@ -1,4 +1,16 @@
-# Asterward Diffusion Ledger changelog
+# Asterward Assay changelog
+
+## Unreleased
+
+### Changed
+
+- The product is renamed from Diffusion Ledger to Assay. The package is
+  `assay_core`, the script is `assay.py`, and the commands are `assay` and
+  `assay-verify`. Imports and commands under the earlier name no longer work.
+- Evidence fields, digests, schema versions and the handoff contract do not
+  change. The limitation code `not_ledger_finance_input` and the release key
+  `ledger` keep their spelling, because other tools read them.
+- Earlier changelog entries keep the former name as written at the time.
 
 ## 0.5.0: Trend fields for few cohorts and an export inspector (2026-12-10)
 

@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "diffusionledger.py"
+CLI = ROOT / "assay.py"
 USAGE = ROOT / "data" / "usage_aggregates.csv"
 CYCLE = ROOT / "data" / "cycle_time_aggregates.csv"
 PLAN = ROOT / "data" / "baseline_plan.json"

@@ -1,4 +1,4 @@
-# Standalone Asterward Diffusion Ledger package design
+# Standalone Asterward Assay package design
 
 Design version: 1.0.0. Date: 2026-10-08.
 
@@ -13,7 +13,7 @@ A presenter can run a guided synthetic trial without a model or credentials.
 A business or finance reviewer can inspect the result, its limits, and a
 digest bound review record.
 
-Asterward Diffusion Ledger answers whether declared aggregate evidence supports a bounded
+Asterward Assay answers whether declared aggregate evidence supports a bounded
 review decision. It does not prove that AI caused an outcome, estimate personal
 productivity, authenticate original source data or produce legal signatures.
 
@@ -26,11 +26,11 @@ Publication is private and still requires the separate content and Git gates.
 
 ## Architecture diagrams
 
-![Proposed Asterward Diffusion Ledger components and authority boundaries](diagrams/package-architecture.svg)
+![Proposed Asterward Assay components and authority boundaries](diagrams/package-architecture.svg)
 
 [Editable component diagram](diagrams/package-architecture.excalidraw)
 
-![Proposed Asterward Diffusion Ledger execution and refusal paths](diagrams/package-execution.svg)
+![Proposed Asterward Assay execution and refusal paths](diagrams/package-execution.svg)
 
 [Editable execution diagram](diagrams/package-execution.excalidraw)
 
@@ -57,10 +57,10 @@ not measured benefits or optimizer expenditure.
 
 ## Module contracts
 
-Distribution name: `diffusionledger`.
-Internal namespace: `diffusionledger_core`.
+Distribution name: `assay`.
+Internal namespace: `assay_core`.
 The distinct namespace avoids a collision with the existing
-`diffusionledger.py` compatibility entry point.
+`assay.py` compatibility entry point.
 
 | Module | Responsibility and public boundary | Authority and dependencies |
 | --- | --- | --- |
@@ -94,7 +94,7 @@ Keep the existing public operations: `build_evidence_pack`,
 Use explicit reexports for the documented compatibility surface.
 
 The existing script command form must continue to work from a source checkout.
-The installed console entry is `diffusionledger`.
+The installed console entry is `assay`.
 A flat internal package beside the compatibility script permits both paths
 without modifying the user's import path.
 

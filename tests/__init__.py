@@ -1,1 +1,1 @@
-"""Asterward Diffusion Ledger regression tests."""
+"""Asterward Assay regression tests."""

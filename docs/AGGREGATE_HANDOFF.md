@@ -6,13 +6,13 @@ Design version 1.1.0 adds the producer registry. Bundles written under 1.0.0 are
 The independent producer and consumer use identical vendored protocol code.
 See [installation](INSTALLATION.md) and [module handover](MODULES.md).
 
-This specification is bundled identically in both repositories. Asterward Diffusion Ledger
+This specification is bundled identically in both repositories. Asterward Assay
 owns the consumer contract. The optimizer implements its producer profile.
 Neither installed package depends on a checkout of the other repository.
 
 ## Purpose and exclusions
 
-Connect a real optimizer output to a real Asterward Diffusion Ledger analysis while keeping
+Connect a real optimizer output to a real Asterward Assay analysis while keeping
 their responsibilities separate. The first integration uses approved synthetic
 fixtures only.
 
@@ -28,9 +28,9 @@ Production aggregation is a later data governance decision.
 
 | Channel | Origin | Permitted use |
 | --- | --- | --- |
-| Cohort usage | Explicit synthetic population and period facts processed by the optimizer. | Existing Asterward Diffusion Ledger aggregate usage input. |
+| Cohort usage | Explicit synthetic population and period facts processed by the optimizer. | Existing Asterward Assay aggregate usage input. |
 | Cost context | Optimizer accounting over synthetic usage and a declared billing basis. | Separate contextual report. Not a confidence or benefit input. |
-| Outcome evidence | Independently supplied synthetic cycle time aggregates. | Existing Asterward Diffusion Ledger outcome input. |
+| Outcome evidence | Independently supplied synthetic cycle time aggregates. | Existing Asterward Assay outcome input. |
 | Review plan | Explicit synthetic baseline, periods, thresholds and declared finance values. | Existing schema 2.0 plan. |
 
 Sessions, prompts, turns, tokens and events are not people. A producer must not
@@ -79,7 +79,7 @@ No archive extraction is required in the first implementation.
 | Logical role | System assigned filename | Meaning |
 | --- | --- | --- |
 | Manifest | `handoff_manifest.json` | Version, classification, producer and artifact integrity records. |
-| `usage` | `cohort_usage.csv` | Exact existing ledger usage columns. |
+| `usage` | `cohort_usage.csv` | Exact existing Assay usage columns. |
 | `cycle_time` | `cycle_time.csv` | Independently supplied outcome columns. |
 | `plan` | `baseline_plan.json` | Existing plan schema 2.0. |
 | `cost_context` | `cost_summary.json` | Bounded, non authoritative optimizer accounting context. Present only when the producer profile declares this role. |
@@ -119,10 +119,10 @@ Proposed fixed bounds for this profile are:
 | Artifact or value | Bound |
 | --- | --- |
 | Manifest | 64 KiB. |
-| Each aggregate CSV | 64 MiB, preserving the existing ledger input ceiling. |
-| Plan JSON | 2 MiB, preserving the existing ledger input ceiling. |
+| Each aggregate CSV | 64 MiB, preserving the existing Assay input ceiling. |
+| Plan JSON | 2 MiB, preserving the existing Assay input ceiling. |
 | Cost context JSON | 1 MiB and at most 1,024 aggregate rows. |
-| JSON nesting and integer literals | Existing ledger bounds of 128 levels and 256 digits. |
+| JSON nesting and integer literals | Existing Assay bounds of 128 levels and 256 digits. |
 | Producer version | At most 64 ASCII characters and present in the approved fixture metadata. |
 
 Reject an oversized artifact before parsing it. Do not silently increase a
@@ -134,7 +134,7 @@ Usage columns are `period`, `cohort_id`, `cohort_size`, `active_users` and
 `usage_events`. Outcome columns are `period`, `cohort_id`, `cohort_size`,
 `median_cycle_time_hours` and `completed_items`.
 
-Use the existing ledger definitions, types and supported period formats,
+Use the existing Assay definitions, types and supported period formats,
 including its weekly demonstration format. Do not add a competing date parser.
 Duplicate period/cohort pairs fail. Cohort IDs are synthetic group identifiers,
 not employee identifiers or cross vendor identity keys.
@@ -171,7 +171,7 @@ Do not subtract two incomplete totals and present the result as savings.
 Synthetic comparisons must be labelled synthetic. No production savings claim
 is permitted from this fixture.
 
-The ledger can validate and display this sidecar separately. It does not add it
+Assay can validate and display this sidecar separately. It does not add it
 to the existing authoritative evidence pack, calculate benefits from it or
 change a confidence grade. A future inclusion needs a new reviewed contract.
 
@@ -206,7 +206,7 @@ validate these fields, bounds and exact artifact bytes.
 3. Produce normalized usage and cost context from those inputs.
 4. Accept the independent outcome fixture and declared plan without manufacturing
    either from the optimizer's cost result.
-5. Validate every artifact of the producer profile against the handoff and existing ledger contracts.
+5. Validate every artifact of the producer profile against the handoff and existing Assay contracts.
 6. Write into a new staging directory, compute exact hashes and validate the
    complete manifest.
 7. Publish the complete directory only after all checks succeed.
@@ -219,13 +219,13 @@ partial bundle or old success indication.
 
 1. Validate version, the registered producer, entry names, sizes, nesting
    bounds, duplicate keys, classification and approved fixture provenance
-   before invoking the ledger.
+   before invoking Assay.
 2. Read bounded immutable byte snapshots of every artifact. Validate hashes and
    row counts against those exact snapshots.
 3. Validate cost context separately when the producer profile includes it.
-   Do not treat it as authoritative ledger text. Report its absence plainly
+   Do not treat it as authoritative Assay text. Report its absence plainly
    for a profile without one. Do not create an empty or zero cost context.
-4. Invoke the same ledger input/privacy/plan and evidence pipeline used by its
+4. Invoke the same Assay input/privacy/plan and evidence pipeline used by its
    normal command. The bytes analysed must be the bytes whose hashes passed.
 5. Preserve the current input manifest roles and pack schema. Do not insert
    outer bundle metadata or cost context into the evidence object.
@@ -244,8 +244,8 @@ an explicitly controlled local snapshot boundary.
 | Unregistered producer, or a producer presenting another producer's fixture | Refuse import and export. Registration is the installed catalog's decision, not the manifest's. |
 | Unapproved fixture or classification | Refuse export/import. A label is not permission. |
 | Hash, size or row mismatch | Refuse before evidence generation. |
-| Privacy violation | Preserve the ledger privacy refusal. No model request or pack. |
-| Missing or insufficient observations | Preserve explicit coverage limitations and the ledger comparison ceiling. |
+| Privacy violation | Preserve the Assay privacy refusal. No model request or pack. |
+| Missing or insufficient observations | Preserve explicit coverage limitations and the Assay comparison ceiling. |
 | Invalid cost context | Refuse the combined handoff rather than silently discard the cost channel. |
 | Invalid model selection | Use governed deterministic narration with a visible status. |
 | Changed evidence during review | Refuse attestation or verification. |
@@ -257,8 +257,8 @@ independent successful screenshots.
 
 | ID | Required demonstration |
 | --- | --- |
-| BRIDGE-01 | Export from an installed optimizer and consume with an independently installed ledger. |
-| BRIDGE-02 | Compare the ledger result against the normal input path for identical bytes. |
+| BRIDGE-01 | Export from an installed optimizer and consume with an independently installed Assay. |
+| BRIDGE-02 | Compare the Assay result against the normal input path for identical bytes. |
 | BRIDGE-03 | Preserve cohort privacy, bounded confidence and schema 2.0. |
 | BRIDGE-04 | Reject a nine person cohort, missing outcome artifact and unknown schema version. |
 | BRIDGE-05 | Reject modified artifact bytes, manifest roles and an unapproved fixture even after outer rehashing. |

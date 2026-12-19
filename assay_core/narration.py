@@ -392,7 +392,7 @@ def _invoke_narrator(command: str, approved_summary: dict[str, Any]) -> str:
     ).encode("utf-8")
     try:
         with tempfile.TemporaryDirectory(
-            prefix="diffusionledger-narrator-"
+            prefix="assay-narrator-"
         ) as temporary_directory:
             return _run_bounded_narrator(
                 arguments,

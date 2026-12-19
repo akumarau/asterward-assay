@@ -16,8 +16,8 @@ if ($manifest.schema_version -ne 'demo_release.v1' -or
 
 $expectedDistributions = switch ($manifest.demo_mode) {
     'optimizer' { @('asterward-relay') }
-    'ledger' { @('diffusionledger') }
-    'combined' { @('asterward-relay', 'diffusionledger') }
+    'ledger' { @('assay') }
+    'combined' { @('asterward-relay', 'assay') }
 }
 $seen = @()
 $wheels = @()
@@ -99,7 +99,7 @@ switch ($manifest.demo_mode) {
         if ($LASTEXITCODE -ne 0) { throw 'The optimizer demonstration failed.' }
     }
     'ledger' {
-        & $python -I -m diffusionledger_core demo --output $OutputDirectory
+        & $python -I -m assay_core demo --output $OutputDirectory
         if ($LASTEXITCODE -ne 0) { throw 'The evidence demonstration failed.' }
     }
     'combined' {
@@ -107,9 +107,9 @@ switch ($manifest.demo_mode) {
         $evidence = Join-Path $OutputDirectory 'evidence'
         & $python -I -m asterward_relay export-demo --output $bundle
         if ($LASTEXITCODE -ne 0) { throw 'The aggregate export failed.' }
-        & $python -I -m diffusionledger_core analyse-handoff --bundle $bundle --output $evidence
+        & $python -I -m assay_core analyse-handoff --bundle $bundle --output $evidence
         if ($LASTEXITCODE -ne 0) { throw 'The combined evidence run failed.' }
-        & $python -I -m diffusionledger_core verify --pack (Join-Path $evidence 'evidence_pack.json')
+        & $python -I -m assay_core verify --pack (Join-Path $evidence 'evidence_pack.json')
         if ($LASTEXITCODE -ne 0) { throw 'The combined evidence did not verify.' }
     }
 }

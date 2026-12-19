@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from diffusionledger_core.resources import resource_bytes  # noqa: E402
+from assay_core.resources import resource_bytes  # noqa: E402
 
 OUTPUT = ROOT / "data" / "intake"
 COHORTS = {

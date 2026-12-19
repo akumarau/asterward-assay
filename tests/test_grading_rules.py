@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from diffusionledger_core.analysis import (  # noqa: E402
+from assay_core.analysis import (  # noqa: E402
     _directional_consistency,
     _indexed_period_medians,
     _linear_slope,

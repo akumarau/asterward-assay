@@ -1,9 +1,9 @@
 ---
-name: diffusionledger
+name: assay
 description: "Creates deterministic privacy guarded aggregate evidence and human review records. No fixed model or provider is required."
 ---
 
-# Asterward Diffusion Ledger launcher
+# Asterward Assay launcher
 
 Use the package's own code and follow its `AGENTS.md` governance.
 The default evidence and synthetic demo paths require no LLM.
@@ -17,8 +17,8 @@ Refuse prompt content, individual identifiers and cohorts below ten before
 calculations or any model request. Never use employer internal demonstration
 data. Never perform person level joins or individual performance ranking.
 
-Use the installed `diffusionledger` command or the package root's own
-`diffusionledger.py` compatibility entry. Do not manufacture a pack in prose.
+Use the installed `assay` command or the package root's own
+`assay.py` compatibility entry. Do not manufacture a pack in prose.
 Preserve schema 2.0, immutable field rules and exact eligible template wording.
 Models may select eligible sentence IDs only and cannot change evidence.
 Optional narration requires an explicit configured command or model adapter

@@ -344,7 +344,7 @@ def build_parser() -> argparse.ArgumentParser:
             "Build privacy guarded evidence packs from aggregate exports."
         )
     )
-    parser.add_argument("--version", action="version", version="diffusionledger 0.5.0")
+    parser.add_argument("--version", action="version", version="assay 0.5.0")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     analyse_parser = subparsers.add_parser(

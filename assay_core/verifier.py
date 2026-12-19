@@ -2,14 +2,14 @@
 
 An auditor can run this module on its own to check one evidence pack. It runs
 the same schema, field registry, derivation and digest checks as
-``diffusionledger verify``. It reads the pack, and the original input files
+``assay verify``. It reads the pack, and the original input files
 when they are supplied, and writes only to standard output. It never calls a
 model, starts a process or opens a network connection.
 
 Usage::
 
-    diffusionledger-verify evidence_pack.json
-    diffusionledger-verify evidence_pack.json --usage usage.csv \\
+    assay-verify evidence_pack.json
+    assay-verify evidence_pack.json --usage usage.csv \\
         --cycle-time cycle_time.csv --plan plan.json
 
 Exit codes: 0 when every check passes, 5 when any check fails or the pack
@@ -188,7 +188,7 @@ def render_report(report: dict[str, Any]) -> str:
     declared = report["pack_field_rule_registry"]
     checks = report["checks"]
     lines = [
-        f"Asterward Diffusion Ledger verifier {report['verifier_version']}",
+        f"Asterward Assay verifier {report['verifier_version']}",
         f"Verifier field rule registry: {verifier['version']} ({verifier['digest']})",
         f"Pack file SHA-256: {report['pack_file_sha256']}",
         f"Pack field rule registry: {declared['version'] or 'unreadable'}",
@@ -230,9 +230,9 @@ def render_report(report: dict[str, Any]) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="diffusionledger-verify",
+        prog="assay-verify",
         description=(
-            "Verify one Asterward Diffusion Ledger evidence pack. Reads "
+            "Verify one Asterward Assay evidence pack. Reads "
             "files only. No model, process or network use."
         ),
     )
@@ -240,7 +240,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--version",
         action="version",
         version=(
-            f"diffusionledger-verify {VERIFIER_VERSION} "
+            f"assay-verify {VERIFIER_VERSION} "
             f"(field rule registry {FIELD_RULE_REGISTRY_VERSION})"
         ),
     )

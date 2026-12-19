@@ -13,7 +13,7 @@ def resource_bytes(name: str) -> bytes:
         "refusal_usage.csv", "fixture_catalog.json", "cost_summary.json",
     }:
         raise ValueError("Unknown package resource.")
-    return files("diffusionledger_core").joinpath("resources", name).read_bytes()
+    return files("assay_core").joinpath("resources", name).read_bytes()
 
 
 def resource_json(name: str) -> object:

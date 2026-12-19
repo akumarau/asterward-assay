@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import diffusionledger as ledger  # noqa: E402
+import assay  # noqa: E402
 
 
 GENERATED_PATH_COUNT = 535
@@ -27,7 +27,7 @@ SYSTEM_OWNED_AUTHORITIES = {
     "digest/integrity",
 }
 def _build() -> dict:
-    return ledger.build_evidence_pack(
+    return assay.build_evidence_pack(
         ROOT / "data" / "usage_aggregates.csv",
         ROOT / "data" / "cycle_time_aggregates.csv",
         ROOT / "data" / "baseline_plan.json",
@@ -40,7 +40,7 @@ def _build_extended() -> dict:
     The demonstration pack carries neither, so this pack is what exercises
     the quality, comparison and cohort role rules.
     """
-    return ledger.build_evidence_pack(
+    return assay.build_evidence_pack(
         EXTENDED / "usage_aggregates.csv",
         EXTENDED / "cycle_time_aggregates.csv",
         EXTENDED / "baseline_plan.json",
@@ -52,7 +52,7 @@ def _attest(pack: dict) -> dict:
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "pack.json"
         path.write_text(json.dumps(pack), encoding="utf-8")
-        return ledger.attest_pack(
+        return assay.attest_pack(
             path,
             reviewer_role="finance_reviewer",
             reviewer_reference="FIN_REVIEWER_01",
@@ -111,7 +111,7 @@ def _delete(root: object, path: str) -> None:
 def _rehash(pack: dict, protected_path: str = "") -> dict:
     forged = copy.deepcopy(pack)
     if protected_path != "pack_digest":
-        forged["pack_digest"] = ledger.canonical_digest(forged["evidence"])
+        forged["pack_digest"] = assay.canonical_digest(forged["evidence"])
     for index, record in enumerate(forged["attestations"]):
         digest_path = f"attestations[{index}].evidence_digest"
         if protected_path != digest_path and isinstance(record, dict):
@@ -119,7 +119,7 @@ def _rehash(pack: dict, protected_path: str = "") -> dict:
     if forged["attestations"] and protected_path != "attested_pack_digest":
         source = copy.deepcopy(forged)
         source.pop("attested_pack_digest", None)
-        forged["attested_pack_digest"] = ledger.canonical_digest(source)
+        forged["attested_pack_digest"] = assay.canonical_digest(source)
     return forged
 
 
@@ -131,8 +131,8 @@ def _mutated(pack: dict, path: str, replacement: object) -> dict:
 
 def _assert_attest_refuses(case: unittest.TestCase, pack: dict, path: Path) -> None:
     path.write_text(json.dumps(pack), encoding="utf-8")
-    with case.assertRaises(ledger.AttestationError):
-        ledger.attest_pack(
+    with case.assertRaises(assay.AttestationError):
+        assay.attest_pack(
             path,
             reviewer_role="finance_reviewer",
             reviewer_reference="FIN_REVIEWER_01",
@@ -144,27 +144,27 @@ def _assert_attest_refuses(case: unittest.TestCase, pack: dict, path: Path) -> N
 
 def _required_and_cardinality_failures(attested: dict) -> tuple[list, list]:
     missing_failures = []
-    for path in ledger.enumerate_emitted_paths(attested):
-        rule = ledger.resolve_field_rule(path)
+    for path in assay.enumerate_emitted_paths(attested):
+        rule = assay.resolve_field_rule(path)
         if rule["presence"] != "required" or "[" in path.rsplit(".", 1)[-1]:
             continue
         forged = copy.deepcopy(attested)
         _delete(forged, path)
         if "evidence" in forged and "pack_digest" in forged and "attestations" in forged:
             forged = _rehash(forged, path)
-        if ledger.verify_pack_integrity(forged)["overall_valid"]:
+        if assay.verify_pack_integrity(forged)["overall_valid"]:
             missing_failures.append(path)
 
     arrays = [
         path
-        for path in ledger.enumerate_emitted_paths(attested)
+        for path in assay.enumerate_emitted_paths(attested)
         if isinstance(_get(attested, path), list) and _get(attested, path)
     ]
     cardinality_failures = []
     for path in arrays:
         for replacement in ([], [_get(attested, path)[0]] * 2):
             forged = _mutated(attested, path, replacement)
-            if ledger.verify_pack_integrity(forged)["overall_valid"]:
+            if assay.verify_pack_integrity(forged)["overall_valid"]:
                 cardinality_failures.append(path)
     return missing_failures, cardinality_failures
 
@@ -178,15 +178,15 @@ def _system_owned_mutation_results(
     attest_probes = {}
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "forged.json"
-        for emitted_path in ledger.enumerate_emitted_paths(attested):
-            rule = ledger.resolve_field_rule(emitted_path)
+        for emitted_path in assay.enumerate_emitted_paths(attested):
+            rule = assay.resolve_field_rule(emitted_path)
             if rule["authority_class"] not in SYSTEM_OWNED_AUTHORITIES:
                 continue
-            replacement = ledger.field_rule_mutation(
+            replacement = assay.field_rule_mutation(
                 emitted_path, _get(attested, emitted_path)
             )
             forged = _mutated(attested, emitted_path, replacement)
-            if ledger.verify_pack_integrity(forged)["overall_valid"]:
+            if assay.verify_pack_integrity(forged)["overall_valid"]:
                 accepted.append(emitted_path)
                 continue
             rejected.append(emitted_path)
@@ -203,7 +203,7 @@ class FieldRuleMatrixTests(unittest.TestCase):
         cls.attested = _attest(cls.generated)
         cls.extended_generated = _build_extended()
         cls.extended_attested = _attest(cls.extended_generated)
-        cls.registry = ledger.get_field_rule_registry()
+        cls.registry = assay.get_field_rule_registry()
 
     def test_stable_complete_exactly_one_path_resolution(self) -> None:
         self.assertEqual(FIELD_RULE_COUNT, len(self.registry))
@@ -222,8 +222,8 @@ class FieldRuleMatrixTests(unittest.TestCase):
             ),
         ):
             with self.subTest(pack=label):
-                paths = ledger.enumerate_emitted_paths(pack)
-                coverage = ledger.field_rule_coverage(pack)
+                paths = assay.enumerate_emitted_paths(pack)
+                coverage = assay.field_rule_coverage(pack)
                 self.assertEqual(expected_count, len(paths))
                 self.assertEqual(expected_count, coverage["emitted_path_count"])
                 self.assertEqual((), coverage["uncovered"])
@@ -231,18 +231,18 @@ class FieldRuleMatrixTests(unittest.TestCase):
                 self.assertEqual(expected_count, len(coverage["resolved"]))
                 self.assertTrue(coverage["valid"])
                 for path in paths:
-                    self.assertEqual(1, len(ledger.resolve_field_rules(path)), path)
+                    self.assertEqual(1, len(assay.resolve_field_rules(path)), path)
 
         # The extended pack exercises every rule. The demonstration pack
         # exercises all but the rules beneath its null quality, comparison
         # and cohort role fields and its absent quality observation root.
         registered_patterns = {rule["path_pattern"] for rule in self.registry}
         extended_patterns = set(
-            ledger.field_rule_coverage(self.extended_attested)["resolved"].values()
+            assay.field_rule_coverage(self.extended_attested)["resolved"].values()
         )
         self.assertEqual(registered_patterns, extended_patterns)
         demonstration_patterns = set(
-            ledger.field_rule_coverage(self.attested)["resolved"].values()
+            assay.field_rule_coverage(self.attested)["resolved"].values()
         )
         unexercised = registered_patterns - demonstration_patterns
         self.assertEqual(35, len(unexercised))
@@ -277,7 +277,7 @@ class FieldRuleMatrixTests(unittest.TestCase):
                 ):
                     overlaps.append((left, right))
         self.assertEqual([], overlaps)
-        self.assertEqual((), ledger.resolve_field_rules("evidence.attacker_unknown"))
+        self.assertEqual((), assay.resolve_field_rules("evidence.attacker_unknown"))
 
     def test_all_required_fields_and_array_cardinalities_are_enforced(self) -> None:
         for label, attested in (
@@ -309,14 +309,14 @@ class FieldRuleMatrixTests(unittest.TestCase):
         dropped = copy.deepcopy(self.extended_attested)
         del dropped["evidence"]["observation_roots"]["quality"]
         self.assertFalse(
-            ledger.verify_pack_integrity(_rehash(dropped))["overall_valid"]
+            assay.verify_pack_integrity(_rehash(dropped))["overall_valid"]
         )
         added = copy.deepcopy(self.attested)
         added["evidence"]["observation_roots"]["quality"] = copy.deepcopy(
             self.extended_attested["evidence"]["observation_roots"]["quality"]
         )
         self.assertFalse(
-            ledger.verify_pack_integrity(_rehash(added))["overall_valid"]
+            assay.verify_pack_integrity(_rehash(added))["overall_valid"]
         )
 
     def test_mutation_operator_classes_are_deterministic_and_rejected(self) -> None:
@@ -364,12 +364,12 @@ class FieldRuleMatrixTests(unittest.TestCase):
                 first = _mutated(self.attested, path, replacement)
                 second = _mutated(self.attested, path, replacement)
                 self.assertEqual(first, second)
-                if ledger.verify_pack_integrity(first)["overall_valid"]:
+                if assay.verify_pack_integrity(first)["overall_valid"]:
                     failures.append(name)
 
         missing = copy.deepcopy(self.attested)
         _delete(missing, "evidence.status")
-        self.assertFalse(ledger.verify_pack_integrity(_rehash(missing))["overall_valid"])
+        self.assertFalse(assay.verify_pack_integrity(_rehash(missing))["overall_valid"])
         self.assertEqual([], failures, f"mutation classes accepted: {failures}")
 
     def test_every_named_invariant_has_a_focused_exercise(self) -> None:
@@ -423,7 +423,7 @@ class FieldRuleMatrixTests(unittest.TestCase):
                 forged = _mutated(self.attested, path, replacement)
                 self.assertEqual(
                     expected_valid,
-                    ledger.verify_pack_integrity(forged)["overall_valid"],
+                    assay.verify_pack_integrity(forged)["overall_valid"],
                     rule_id,
                 )
 
@@ -438,7 +438,7 @@ class FieldRuleMatrixTests(unittest.TestCase):
             with self.subTest(path=path):
                 value = _get(self.attested, path)
                 forged = _mutated(self.attested, path, value + 1)
-                self.assertFalse(ledger.verify_pack_integrity(forged)["overall_valid"])
+                self.assertFalse(assay.verify_pack_integrity(forged)["overall_valid"])
 
         evidence = self.attested["evidence"]
         roots = evidence["observation_roots"]
@@ -465,7 +465,7 @@ class FieldRuleMatrixTests(unittest.TestCase):
                 f"evidence.analysis.{window}.usage.cohort_exposures",
                 boundary - 1,
             )
-            self.assertFalse(ledger.verify_pack_integrity(forged)["overall_valid"])
+            self.assertFalse(assay.verify_pack_integrity(forged)["overall_valid"])
 
     def test_declared_customer_and_source_root_authenticity_boundaries(self) -> None:
         baseline = self.generated
@@ -477,7 +477,7 @@ class FieldRuleMatrixTests(unittest.TestCase):
             root = Path(directory)
             plan_path = root / "plan.json"
             plan_path.write_text(json.dumps(plan), encoding="utf-8")
-            contextual = ledger.build_evidence_pack(
+            contextual = assay.build_evidence_pack(
                 ROOT / "data" / "usage_aggregates.csv",
                 ROOT / "data" / "cycle_time_aggregates.csv",
                 plan_path,
@@ -486,7 +486,7 @@ class FieldRuleMatrixTests(unittest.TestCase):
             usage_path.write_bytes(
                 (ROOT / "data" / "usage_aggregates.csv").read_bytes() + b"\r\n"
             )
-            source_rewritten = ledger.build_evidence_pack(
+            source_rewritten = assay.build_evidence_pack(
                 usage_path,
                 ROOT / "data" / "cycle_time_aggregates.csv",
                 ROOT / "data" / "baseline_plan.json",
@@ -521,7 +521,7 @@ class FieldRuleMatrixTests(unittest.TestCase):
             authority["external_authenticity_scope"],
         )
         self.assertIs(False, authority["coherent_source_rewrite_detection"])
-        self.assertTrue(ledger.verify_pack_integrity(source_rewritten)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(source_rewritten)["overall_valid"])
         self.assertNotEqual(
             baseline["evidence"]["input_manifest"]["usage_aggregates"]["sha256"],
             source_rewritten["evidence"]["input_manifest"]["usage_aggregates"]["sha256"],

@@ -16,10 +16,10 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import diffusionledger as ledger  # noqa: E402
-from diffusionledger_core import cli as cli_module  # noqa: E402
-from diffusionledger_core import evidence as evidence_module  # noqa: E402
-from diffusionledger_core import storage as storage_module  # noqa: E402
+import assay  # noqa: E402
+from assay_core import cli as cli_module  # noqa: E402
+from assay_core import evidence as evidence_module  # noqa: E402
+from assay_core import storage as storage_module  # noqa: E402
 
 
 
@@ -48,7 +48,7 @@ def _set_nested(value: dict, path: tuple[object, ...], replacement: object) -> N
 
 def _rehash_attacker_controlled_pack(pack: dict) -> dict:
     forged = copy.deepcopy(pack)
-    forged["pack_digest"] = ledger.canonical_digest(forged["evidence"])
+    forged["pack_digest"] = assay.canonical_digest(forged["evidence"])
     return forged
 
 
@@ -64,7 +64,7 @@ def _run_cli(*arguments: object, cwd: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [
             sys.executable,
-            str(ROOT / "diffusionledger.py"),
+            str(ROOT / "assay.py"),
             *(str(argument) for argument in arguments),
         ],
         cwd=cwd,
@@ -154,7 +154,7 @@ class AuditRegressionTests(unittest.TestCase):
 
     def _assert_rehashed_pack_is_not_reviewable(self, pack: dict) -> None:
         forged = _rehash_attacker_controlled_pack(pack)
-        checks = ledger.verify_pack_integrity(forged)
+        checks = assay.verify_pack_integrity(forged)
         self.assertTrue(checks["evidence_digest_valid"])
         self.assertFalse(checks["schema_valid"])
         self.assertFalse(checks["overall_valid"])
@@ -163,10 +163,10 @@ class AuditRegressionTests(unittest.TestCase):
             pack_path = Path(temporary_directory) / "forged.json"
             pack_path.write_text(json.dumps(forged), encoding="utf-8")
             with self.assertRaisesRegex(
-                ledger.AttestationError,
+                assay.AttestationError,
                 "integrity failed",
             ):
-                ledger.attest_pack(
+                assay.attest_pack(
                     pack_path,
                     reviewer_role="finance_reviewer",
                     reviewer_reference="FIN_REVIEWER_01",
@@ -215,11 +215,11 @@ class AuditRegressionTests(unittest.TestCase):
             self.assertTrue(output_path.is_file())
             self.assertTrue(output_path.with_suffix(".md").is_file())
             attested = json.loads(output_path.read_text(encoding="utf-8"))
-            self.assertTrue(ledger.verify_pack_integrity(attested)["overall_valid"])
+            self.assertTrue(assay.verify_pack_integrity(attested)["overall_valid"])
 
     def _assert_rehashed_pack_cli_is_rejected(self, pack: dict) -> None:
         forged = _rehash_attacker_controlled_pack(pack)
-        checks = ledger.verify_pack_integrity(forged)
+        checks = assay.verify_pack_integrity(forged)
         self.assertTrue(checks["evidence_digest_valid"])
         self.assertFalse(checks["schema_valid"])
         self.assertFalse(checks["overall_valid"])
@@ -301,7 +301,7 @@ class AuditRegressionTests(unittest.TestCase):
             plan["thresholds"][
                 "minimum_completed_items_per_window"
             ] = minimum_completed_items
-        return ledger.build_evidence_pack(
+        return assay.build_evidence_pack(
             ROOT / "data" / "usage_aggregates.csv",
             cycle_path,
             _write_plan(directory, plan),
@@ -368,7 +368,7 @@ class AuditRegressionTests(unittest.TestCase):
         )
         plan["thresholds"]["minimum_completed_items_per_window"] = 1
         plan["thresholds"]["minimum_absolute_correlation"] = 1.0
-        return ledger.build_evidence_pack(
+        return assay.build_evidence_pack(
             usage_path,
             cycle_path,
             _write_plan(directory, plan),
@@ -380,7 +380,7 @@ class AuditRegressionTests(unittest.TestCase):
             "cycle_time_aggregates": ROOT / "data" / "cycle_time_aggregates.csv",
             "baseline_plan": ROOT / "data" / "baseline_plan.json",
         }
-        pack = ledger.build_evidence_pack(
+        pack = assay.build_evidence_pack(
             paths["usage_aggregates"],
             paths["cycle_time_aggregates"],
             paths["baseline_plan"],
@@ -399,7 +399,7 @@ class AuditRegressionTests(unittest.TestCase):
                 ROOT / "data" / "usage_aggregates.csv"
             ).read_bytes()
             usage_path.write_bytes(original_bytes)
-            original_analyse = ledger.analyse_evidence
+            original_analyse = assay.analyse_evidence
             mutation_observed = False
 
             def mutate_after_parsing(*args, **kwargs):
@@ -415,7 +415,7 @@ class AuditRegressionTests(unittest.TestCase):
                 "analyse_evidence",
                 side_effect=mutate_after_parsing,
             ):
-                pack = ledger.build_evidence_pack(
+                pack = assay.build_evidence_pack(
                     usage_path,
                     ROOT / "data" / "cycle_time_aggregates.csv",
                     ROOT / "data" / "baseline_plan.json",
@@ -472,7 +472,7 @@ class AuditRegressionTests(unittest.TestCase):
             below_analysis["association"]["exploratory_threshold_met"]
         )
         self.assertTrue(
-            ledger.verify_pack_integrity(below_floor)["overall_valid"]
+            assay.verify_pack_integrity(below_floor)["overall_valid"]
         )
 
         at_analysis = at_floor["evidence"]["analysis"]
@@ -486,7 +486,7 @@ class AuditRegressionTests(unittest.TestCase):
         ]
         self.assertIsNotNone(correlation)
         self.assertEqual(round(correlation, 4), correlation)
-        self.assertTrue(ledger.verify_pack_integrity(at_floor)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(at_floor)["overall_valid"])
 
     def test_non_null_correlation_requires_three_paired_observations(
         self,
@@ -496,7 +496,7 @@ class AuditRegressionTests(unittest.TestCase):
                 Path(temporary_directory),
                 2,
             )
-        self.assertTrue(ledger.verify_pack_integrity(valid)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(valid)["overall_valid"])
         forged = copy.deepcopy(valid)
         association = forged["evidence"]["analysis"]["association"]
         self.assertIsNone(association["exploratory_review_window_correlation"])
@@ -507,12 +507,12 @@ class AuditRegressionTests(unittest.TestCase):
 
 
     def test_stored_analysis_decimals_use_canonical_precision(self) -> None:
-        valid = ledger.build_evidence_pack(
+        valid = assay.build_evidence_pack(
             ROOT / "data" / "usage_aggregates.csv",
             ROOT / "data" / "cycle_time_aggregates.csv",
             ROOT / "data" / "baseline_plan.json",
         )
-        self.assertTrue(ledger.verify_pack_integrity(valid)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(valid)["overall_valid"])
         canonical_fields = (
             (
                 "active user rate",
@@ -615,12 +615,12 @@ class AuditRegressionTests(unittest.TestCase):
     def test_canonical_stored_values_must_match_rounded_recomputation(
         self,
     ) -> None:
-        valid = ledger.build_evidence_pack(
+        valid = assay.build_evidence_pack(
             ROOT / "data" / "usage_aggregates.csv",
             ROOT / "data" / "cycle_time_aggregates.csv",
             ROOT / "data" / "baseline_plan.json",
         )
-        self.assertTrue(ledger.verify_pack_integrity(valid)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(valid)["overall_valid"])
         mutations = (
             (
                 ("evidence", "analysis", "baseline", "usage", "active_user_rate"),
@@ -685,7 +685,7 @@ class AuditRegressionTests(unittest.TestCase):
             "Moderate",
             pack["evidence"]["analysis"]["confidence"]["grade"],
         )
-        self.assertTrue(ledger.verify_pack_integrity(pack)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(pack)["overall_valid"])
         self._assert_cli_pack_is_reviewable(pack)
 
     def test_generated_packs_obey_the_seven_of_eight_threshold_boundary(
@@ -714,7 +714,7 @@ class AuditRegressionTests(unittest.TestCase):
                         analysis["comparative_metrics_suppressed"],
                     )
                     self.assertTrue(
-                        ledger.verify_pack_integrity(pack)["overall_valid"]
+                        assay.verify_pack_integrity(pack)["overall_valid"]
                     )
                     self._assert_cli_pack_is_reviewable(pack)
 
@@ -730,7 +730,7 @@ class AuditRegressionTests(unittest.TestCase):
         self.assertEqual(7, coverage["paired_observations"])
         self.assertEqual(8, coverage["expected_observations"])
         self.assertEqual(0.875, coverage["paired_ratio"])
-        self.assertTrue(ledger.verify_pack_integrity(valid)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(valid)["overall_valid"])
 
         for noncanonical_ratio in (0.87491, 0.87495, 0.87505, 0.87509):
             with self.subTest(noncanonical_ratio=noncanonical_ratio):
@@ -761,12 +761,12 @@ class AuditRegressionTests(unittest.TestCase):
                 writer.writerows(rows)
             plan = _baseline_plan()
             plan["thresholds"]["minimum_completed_items_per_window"] = 1
-            valid = ledger.build_evidence_pack(
+            valid = assay.build_evidence_pack(
                 ROOT / "data" / "usage_aggregates.csv",
                 cycle_path,
                 _write_plan(root, plan),
             )
-        self.assertTrue(ledger.verify_pack_integrity(valid)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(valid)["overall_valid"])
 
         for window in ("baseline", "review"):
             with self.subTest(window=window):
@@ -785,7 +785,7 @@ class AuditRegressionTests(unittest.TestCase):
                 1.0,
                 minimum_completed_items=1,
             )
-        self.assertTrue(ledger.verify_pack_integrity(valid)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(valid)["overall_valid"])
         self.assertEqual(
             8,
             valid["evidence"]["analysis"]["baseline"]["cycle_time"][
@@ -815,7 +815,7 @@ class AuditRegressionTests(unittest.TestCase):
                 1.0,
                 minimum_completed_items=1,
             )
-        self.assertTrue(ledger.verify_pack_integrity(valid)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(valid)["overall_valid"])
 
         for field, invalid in (
             ("completed_items", 0),
@@ -837,7 +837,7 @@ class AuditRegressionTests(unittest.TestCase):
                 1.0,
                 minimum_completed_items=1,
             )
-        self.assertTrue(ledger.verify_pack_integrity(valid)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(valid)["overall_valid"])
 
         for window in ("baseline", "review"):
             with self.subTest(window=window):
@@ -857,7 +857,7 @@ class AuditRegressionTests(unittest.TestCase):
                 Path(temporary_directory),
                 3,
             )
-        self.assertTrue(ledger.verify_pack_integrity(valid)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(valid)["overall_valid"])
         coverage = valid["evidence"]["analysis"]["coverage"]["review"]
         self.assertEqual(3, coverage["usage_observations"])
         self.assertEqual(3, coverage["paired_observations"])
@@ -885,12 +885,12 @@ class AuditRegressionTests(unittest.TestCase):
                 writer = csv.DictWriter(target, fieldnames=fields)
                 writer.writeheader()
                 writer.writerows(rows)
-            valid = ledger.build_evidence_pack(
+            valid = assay.build_evidence_pack(
                 usage_path,
                 ROOT / "data" / "cycle_time_aggregates.csv",
                 ROOT / "data" / "baseline_plan.json",
             )
-        self.assertTrue(ledger.verify_pack_integrity(valid)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(valid)["overall_valid"])
 
         for window in ("baseline", "review"):
             usage = valid["evidence"]["analysis"][window]["usage"]
@@ -928,7 +928,7 @@ class AuditRegressionTests(unittest.TestCase):
                 writer = csv.DictWriter(target, fieldnames=fieldnames)
                 writer.writeheader()
                 writer.writerows(rows)
-            valid = ledger.build_evidence_pack(
+            valid = assay.build_evidence_pack(
                 usage_path,
                 ROOT / "data" / "cycle_time_aggregates.csv",
                 ROOT / "data" / "baseline_plan.json",
@@ -939,7 +939,7 @@ class AuditRegressionTests(unittest.TestCase):
         self.assertEqual(0, baseline_usage["usage_events"])
         self.assertEqual(0.0, baseline_usage["active_user_rate"])
         self.assertEqual(0.0, baseline_usage["events_per_active_user"])
-        self.assertTrue(ledger.verify_pack_integrity(valid)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(valid)["overall_valid"])
 
         forged = copy.deepcopy(valid)
         forged["evidence"]["analysis"]["baseline"]["usage"]["usage_events"] = 1
@@ -948,12 +948,12 @@ class AuditRegressionTests(unittest.TestCase):
     def test_usage_input_rows_enforce_derivable_count_relationships(
         self,
     ) -> None:
-        baseline = ledger.build_evidence_pack(
+        baseline = assay.build_evidence_pack(
             ROOT / "data" / "usage_aggregates.csv",
             ROOT / "data" / "cycle_time_aggregates.csv",
             ROOT / "data" / "baseline_plan.json",
         )
-        self.assertTrue(ledger.verify_pack_integrity(baseline)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(baseline)["overall_valid"])
         with (ROOT / "data" / "usage_aggregates.csv").open(
             "r",
             encoding="utf-8",
@@ -1007,22 +1007,22 @@ class AuditRegressionTests(unittest.TestCase):
                         writer.writeheader()
                         writer.writerows(rows)
                     with self.assertRaisesRegex(
-                        ledger.DataValidationError,
+                        assay.DataValidationError,
                         "active users|usage totals",
                     ):
-                        ledger.build_evidence_pack(
+                        assay.build_evidence_pack(
                             usage_path,
                             ROOT / "data" / "cycle_time_aggregates.csv",
                             ROOT / "data" / "baseline_plan.json",
                         )
 
     def test_stored_active_users_cannot_exceed_cohort_exposures(self) -> None:
-        valid = ledger.build_evidence_pack(
+        valid = assay.build_evidence_pack(
             ROOT / "data" / "usage_aggregates.csv",
             ROOT / "data" / "cycle_time_aggregates.csv",
             ROOT / "data" / "baseline_plan.json",
         )
-        self.assertTrue(ledger.verify_pack_integrity(valid)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(valid)["overall_valid"])
         forged = copy.deepcopy(valid)
         usage = forged["evidence"]["analysis"]["baseline"]["usage"]
         usage["active_users"] = usage["cohort_exposures"] + 1
@@ -1044,12 +1044,12 @@ class AuditRegressionTests(unittest.TestCase):
         plan = _baseline_plan()
         plan["thresholds"]["minimum_period_coverage_ratio"] = 0.5
         with tempfile.TemporaryDirectory() as temporary_directory:
-            valid = ledger.build_evidence_pack(
+            valid = assay.build_evidence_pack(
                 ROOT / "data" / "usage_aggregates.csv",
                 ROOT / "data" / "cycle_time_aggregates.csv",
                 _write_plan(Path(temporary_directory), plan),
             )
-        self.assertTrue(ledger.verify_pack_integrity(valid)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(valid)["overall_valid"])
 
         coverage = valid["evidence"]["analysis"]["coverage"]["review"]
         self.assertEqual(
@@ -1089,7 +1089,7 @@ class AuditRegressionTests(unittest.TestCase):
         )
 
     def test_correlation_threshold_flag_obeys_boundary_semantics(self) -> None:
-        base_pack = ledger.build_evidence_pack(
+        base_pack = assay.build_evidence_pack(
             ROOT / "data" / "usage_aggregates.csv",
             ROOT / "data" / "cycle_time_aggregates.csv",
             ROOT / "data" / "baseline_plan.json",
@@ -1111,7 +1111,7 @@ class AuditRegressionTests(unittest.TestCase):
                     plan["thresholds"][
                         "minimum_absolute_correlation"
                     ] = threshold
-                    valid = ledger.build_evidence_pack(
+                    valid = assay.build_evidence_pack(
                         ROOT / "data" / "usage_aggregates.csv",
                         ROOT / "data" / "cycle_time_aggregates.csv",
                         _write_plan(temporary_root, plan),
@@ -1122,7 +1122,7 @@ class AuditRegressionTests(unittest.TestCase):
                         not claimed_result,
                     )
                     self.assertTrue(
-                        ledger.verify_pack_integrity(valid)["overall_valid"]
+                        assay.verify_pack_integrity(valid)["overall_valid"]
                     )
                     association["exploratory_threshold_met"] = claimed_result
                     self._assert_rehashed_pack_is_not_reviewable(valid)
@@ -1135,12 +1135,12 @@ class AuditRegressionTests(unittest.TestCase):
                 plan = _baseline_plan()
                 plan["known_confounders"][0]["severity"] = severity
                 try:
-                    pack = ledger.build_evidence_pack(
+                    pack = assay.build_evidence_pack(
                         ROOT / "data" / "usage_aggregates.csv",
                         ROOT / "data" / "cycle_time_aggregates.csv",
                         _write_plan(Path(td), plan),
                     )
-                except ledger.DataValidationError:
+                except assay.DataValidationError:
                     continue
                 self.assertNotEqual(
                     "Moderate",
@@ -1186,10 +1186,10 @@ class AuditRegressionTests(unittest.TestCase):
             for label, usage, cycle, plan_path in invalid_sources:
                 with self.subTest(source=label):
                     with self.assertRaisesRegex(
-                        ledger.DataValidationError,
+                        assay.DataValidationError,
                         "ISO week",
                     ):
-                        ledger.build_evidence_pack(usage, cycle, plan_path)
+                        assay.build_evidence_pack(usage, cycle, plan_path)
 
             for label, path in (
                 ("baseline plan", ("baseline_periods", 0)),
@@ -1199,10 +1199,10 @@ class AuditRegressionTests(unittest.TestCase):
                     plan = _baseline_plan()
                     _set_nested(plan, path, "2021-W53")
                     with self.assertRaisesRegex(
-                        ledger.DataValidationError,
+                        assay.DataValidationError,
                         "ISO week",
                     ):
-                        ledger.build_evidence_pack(
+                        assay.build_evidence_pack(
                             ROOT / "data" / "usage_aggregates.csv",
                             ROOT / "data" / "cycle_time_aggregates.csv",
                             _write_plan(temporary_root, plan),
@@ -1229,10 +1229,10 @@ class AuditRegressionTests(unittest.TestCase):
                     else ROOT / "data" / "cycle_time_aggregates.csv"
                 )
                 with self.assertRaisesRegex(
-                    ledger.PrivacyViolation,
+                    assay.PrivacyViolation,
                     "cohort identifier",
                 ):
-                    ledger.build_evidence_pack(
+                    assay.build_evidence_pack(
                         usage_path,
                         cycle_path,
                         ROOT / "data" / "baseline_plan.json",
@@ -1254,22 +1254,22 @@ class AuditRegressionTests(unittest.TestCase):
                 plan = _baseline_plan()
                 _set_nested(plan, path, value)
                 with self.assertRaisesRegex(
-                    ledger.PrivacyViolation,
+                    assay.PrivacyViolation,
                     "prompt|message",
                 ):
-                    ledger.build_evidence_pack(
+                    assay.build_evidence_pack(
                         ROOT / "data" / "usage_aggregates.csv",
                         ROOT / "data" / "cycle_time_aggregates.csv",
                         _write_plan(Path(td), plan),
                     )
 
     def test_narrator_failures_store_only_governed_error_categories(self) -> None:
-        pack = ledger.build_evidence_pack(
+        pack = assay.build_evidence_pack(
             ROOT / "data" / "usage_aggregates.csv",
             ROOT / "data" / "cycle_time_aggregates.csv",
             ROOT / "data" / "baseline_plan.json",
         )
-        plan = ledger.load_plan(ROOT / "data" / "baseline_plan.json")
+        plan = assay.load_plan(ROOT / "data" / "baseline_plan.json")
         command = (
             f'"{sys.executable}" '
             f'"{ROOT / "tools" / "mock_narrator.py"}" '
@@ -1297,11 +1297,11 @@ class AuditRegressionTests(unittest.TestCase):
         for label, failure in failures:
             with self.subTest(failure=label):
                 with mock.patch.object(
-                    ledger.subprocess,
+                    assay.subprocess,
                     "Popen",
                     side_effect=failure,
                 ):
-                    narrative = ledger.build_narrative(
+                    narrative = assay.build_narrative(
                         pack["evidence"]["analysis"],
                         plan,
                         command,
@@ -1352,7 +1352,7 @@ class AuditRegressionTests(unittest.TestCase):
             }
             for mode, expected_error in expected_errors.items():
                 with self.subTest(mode=mode):
-                    pack = ledger.build_evidence_pack(
+                    pack = assay.build_evidence_pack(
                         ROOT / "data" / "usage_aggregates.csv",
                         ROOT / "data" / "cycle_time_aggregates.csv",
                         ROOT / "data" / "baseline_plan.json",
@@ -1371,7 +1371,7 @@ class AuditRegressionTests(unittest.TestCase):
 
 
     def test_failed_publication_removes_partial_and_stale_artifacts(self) -> None:
-        pack = ledger.build_evidence_pack(
+        pack = assay.build_evidence_pack(
             ROOT / "data" / "usage_aggregates.csv",
             ROOT / "data" / "cycle_time_aggregates.csv",
             ROOT / "data" / "baseline_plan.json",
@@ -1387,10 +1387,10 @@ class AuditRegressionTests(unittest.TestCase):
             with mock.patch.object(
                 storage_module,
                 "render_markdown",
-                side_effect=ledger.DataValidationError("render failed"),
+                side_effect=assay.DataValidationError("render failed"),
             ):
-                with self.assertRaises(ledger.EvidenceError):
-                    ledger.write_evidence_pack(pack, output)
+                with self.assertRaises(assay.EvidenceError):
+                    assay.write_evidence_pack(pack, output)
 
             self.assertFalse(json_path.exists())
             self.assertFalse(markdown_path.exists())
@@ -1412,7 +1412,7 @@ class AuditRegressionTests(unittest.TestCase):
                 (output / name).write_text("stale success", encoding="utf-8")
 
             with contextlib.redirect_stderr(io.StringIO()):
-                exit_code = ledger.main(
+                exit_code = assay.main(
                     [
                         "analyse",
                         "--usage",
@@ -1430,7 +1430,7 @@ class AuditRegressionTests(unittest.TestCase):
             self.assertFalse((output / "evidence_pack.md").exists())
 
     def test_failed_attestation_removes_partial_and_stale_artifacts(self) -> None:
-        pack = ledger.build_evidence_pack(
+        pack = assay.build_evidence_pack(
             ROOT / "data" / "usage_aggregates.csv",
             ROOT / "data" / "cycle_time_aggregates.csv",
             ROOT / "data" / "baseline_plan.json",
@@ -1447,9 +1447,9 @@ class AuditRegressionTests(unittest.TestCase):
             with mock.patch.object(
                 cli_module,
                 "render_markdown",
-                side_effect=ledger.DataValidationError("render failed"),
+                side_effect=assay.DataValidationError("render failed"),
             ), contextlib.redirect_stderr(io.StringIO()):
-                exit_code = ledger.main(
+                exit_code = assay.main(
                     [
                         "attest",
                         "--pack",
@@ -1488,10 +1488,10 @@ class AuditRegressionTests(unittest.TestCase):
                     else ROOT / "data" / "cycle_time_aggregates.csv"
                 )
                 with self.assertRaisesRegex(
-                    ledger.DataValidationError,
+                    assay.DataValidationError,
                     "decod|UTF-8|read",
                 ):
-                    ledger.build_evidence_pack(
+                    assay.build_evidence_pack(
                         usage,
                         cycle,
                         ROOT / "data" / "baseline_plan.json",
@@ -1501,10 +1501,10 @@ class AuditRegressionTests(unittest.TestCase):
             plan_path = Path(temporary_directory) / "plan.json"
             plan_path.write_bytes(b"\xff\xfe\xfa")
             with self.assertRaisesRegex(
-                ledger.DataValidationError,
+                assay.DataValidationError,
                 "decod|UTF-8|read",
             ):
-                ledger.build_evidence_pack(
+                assay.build_evidence_pack(
                     ROOT / "data" / "usage_aggregates.csv",
                     ROOT / "data" / "cycle_time_aggregates.csv",
                     plan_path,
@@ -1515,8 +1515,8 @@ class AuditRegressionTests(unittest.TestCase):
             def open(self, *args, **kwargs):
                 raise PermissionError("SECRET_INPUT_PATH")
 
-        with self.assertRaises(ledger.DataValidationError) as raised:
-            ledger.load_usage_rows(PermissionDeniedPath())
+        with self.assertRaises(assay.DataValidationError) as raised:
+            assay.load_usage_rows(PermissionDeniedPath())
         self.assertNotIn("SECRET_INPUT_PATH", str(raised.exception))
 
         stderr = io.StringIO()
@@ -1525,7 +1525,7 @@ class AuditRegressionTests(unittest.TestCase):
             "mkdir",
             side_effect=PermissionError("SECRET_OUTPUT_PATH"),
         ), contextlib.redirect_stderr(stderr):
-            exit_code = ledger.main(
+            exit_code = assay.main(
                 [
                     "analyse",
                     "--usage",
@@ -1549,10 +1549,10 @@ class AuditRegressionTests(unittest.TestCase):
             ).read_bytes()
             plan_path.write_bytes(normal + b" " * (2 * 1024 * 1024))
             with self.assertRaisesRegex(
-                ledger.DataValidationError,
+                assay.DataValidationError,
                 "limit|large|size",
             ):
-                ledger.build_evidence_pack(
+                assay.build_evidence_pack(
                     ROOT / "data" / "usage_aggregates.csv",
                     ROOT / "data" / "cycle_time_aggregates.csv",
                     plan_path,
@@ -1565,7 +1565,7 @@ class AuditRegressionTests(unittest.TestCase):
                 with self.subTest(dataset=dataset):
                     oversized = temporary_root / dataset
                     with oversized.open("wb") as target:
-                        target.seek(ledger.MAX_AGGREGATE_INPUT_BYTES)
+                        target.seek(assay.MAX_AGGREGATE_INPUT_BYTES)
                         target.write(b"x")
                     usage = (
                         oversized
@@ -1578,10 +1578,10 @@ class AuditRegressionTests(unittest.TestCase):
                         else ROOT / "data" / "cycle_time_aggregates.csv"
                     )
                     with self.assertRaisesRegex(
-                        ledger.DataValidationError,
+                        assay.DataValidationError,
                         "limit|large|size",
                     ):
-                        ledger.build_evidence_pack(
+                        assay.build_evidence_pack(
                             usage,
                             cycle,
                             ROOT / "data" / "baseline_plan.json",

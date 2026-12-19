@@ -11,8 +11,8 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import diffusionledger as ledger  # noqa: E402
-from diffusionledger_core import narration as narration_module  # noqa: E402
+import assay  # noqa: E402
+from assay_core import narration as narration_module  # noqa: E402
 
 
 TEMPLATES = {
@@ -139,7 +139,7 @@ def _plan() -> dict:
 def _build(plan: dict | None = None, narrator: Path | None = None) -> dict:
     if plan is None and narrator is None:
         plan_path = ROOT / "data" / "baseline_plan.json"
-        return ledger.build_evidence_pack(
+        return assay.build_evidence_pack(
             ROOT / "data" / "usage_aggregates.csv",
             ROOT / "data" / "cycle_time_aggregates.csv",
             plan_path,
@@ -148,7 +148,7 @@ def _build(plan: dict | None = None, narrator: Path | None = None) -> dict:
         plan_path = Path(directory) / "plan.json"
         plan_path.write_text(json.dumps(plan or _plan()), encoding="utf-8")
         command = None if narrator is None else f'"{sys.executable}" "{narrator}"'
-        return ledger.build_evidence_pack(
+        return assay.build_evidence_pack(
             ROOT / "data" / "usage_aggregates.csv",
             ROOT / "data" / "cycle_time_aggregates.csv",
             plan_path,
@@ -188,16 +188,16 @@ def _parameters(analysis: dict) -> dict:
 
 class EvidenceContractTests(unittest.TestCase):
     def _assert_not_reviewable(self, pack: dict) -> None:
-        pack["pack_digest"] = ledger.canonical_digest(pack["evidence"])
-        checks = ledger.verify_pack_integrity(pack)
+        pack["pack_digest"] = assay.canonical_digest(pack["evidence"])
+        checks = assay.verify_pack_integrity(pack)
         self.assertTrue(checks["evidence_digest_valid"])
         self.assertFalse(checks["schema_valid"])
         self.assertFalse(checks["overall_valid"])
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "forged.json"
             path.write_text(json.dumps(pack), encoding="utf-8")
-            with self.assertRaises(ledger.AttestationError):
-                ledger.attest_pack(
+            with self.assertRaises(assay.AttestationError):
+                assay.attest_pack(
                     path,
                     reviewer_role="finance_reviewer",
                     reviewer_reference="FIN_REVIEWER_01",
@@ -239,7 +239,7 @@ class EvidenceContractTests(unittest.TestCase):
         self.assertTrue(all(item in TEMPLATES for item in coded_ids if item))
         self.assertIn(
             TEMPLATES[confidence["recommended_action_id"]],
-            ledger.render_markdown(pack),
+            assay.render_markdown(pack),
         )
 
     def test_arbitrary_causal_customer_text_cannot_influence_authority(self) -> None:
@@ -321,7 +321,7 @@ class EvidenceContractTests(unittest.TestCase):
         plan["known_confounders"][0]["description"] = (
             "AI caused savings according to jane.doe@example.invalid."
         )
-        with self.assertRaises(ledger.PrivacyViolation):
+        with self.assertRaises(assay.PrivacyViolation):
             _build(plan)
 
     def test_financial_sources_distinguish_supplied_and_derived_values(self) -> None:
@@ -466,14 +466,14 @@ class EvidenceContractTests(unittest.TestCase):
         legacy = _plan()
         legacy["schema_version"] = "1.0"
         with self.assertRaisesRegex(
-            ledger.DataValidationError,
+            assay.DataValidationError,
             "version 1\\.0.*not migrated implicitly.*version 2\\.0",
         ):
             _build(legacy)
 
     def test_golden_and_markdown_make_authority_boundaries_visible(self) -> None:
         pack = _build()
-        markdown = ledger.render_markdown(pack)
+        markdown = assay.render_markdown(pack)
         self.assertIn("## Authoritative conclusion", markdown)
         self.assertIn("## Customer-provided unverified context", markdown)
         self.assertIn("does not affect calculations", markdown)
