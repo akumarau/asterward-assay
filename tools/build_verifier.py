@@ -4,10 +4,10 @@ Usage (from the repository root)::
 
     python tools/build_verifier.py
 
-Writes ``dist/diffusionledger-verify-<version>.pyz``. The file holds only the
+Writes ``dist/assay-verify-<version>.pyz``. The file holds only the
 modules that verification imports, needs Python 3.11 or newer and nothing
 else, and is byte for byte reproducible from the same source. An auditor runs
-it with ``python -I diffusionledger-verify-<version>.pyz evidence_pack.json``.
+it with ``python -I assay-verify-<version>.pyz evidence_pack.json``.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = "diffusionledger_core"
+PACKAGE = "assay_core"
 ENTRY_MODULE = "verifier"
 
 # Imported inside narration only when an optional model adapter runs. That
@@ -31,13 +31,13 @@ ENTRY_MODULE = "verifier"
 EXCLUDED_MODULES = frozenset({"model_adapter"})
 
 PACKAGE_INIT = (
-    '"""Verification subset of diffusionledger_core.\n\n'
+    '"""Verification subset of assay_core.\n\n'
     "Built by tools/build_verifier.py. It contains only the modules that\n"
     "evidence pack verification imports.\n"
     '"""\n'
 )
 MAIN = (
-    "from diffusionledger_core.verifier import main\n\n"
+    "from assay_core.verifier import main\n\n"
     "raise SystemExit(main())\n"
 )
 SHEBANG = b"#!/usr/bin/env python3\n"
@@ -83,11 +83,11 @@ def build(output_directory: Path, root: Path = ROOT) -> dict[str, object]:
     version = project["project"]["version"]
     sys.path.insert(0, str(root))
     try:
-        from diffusionledger_core.field_registry import (
+        from assay_core.field_registry import (
             FIELD_RULE_REGISTRY_DIGEST,
             FIELD_RULE_REGISTRY_VERSION,
         )
-        from diffusionledger_core.verifier import VERIFIER_VERSION
+        from assay_core.verifier import VERIFIER_VERSION
     finally:
         sys.path.remove(str(root))
     if VERIFIER_VERSION != version:
@@ -101,7 +101,7 @@ def build(output_directory: Path, root: Path = ROOT) -> dict[str, object]:
         files[f"{PACKAGE}/{name}.py"] = _source_bytes(root / PACKAGE / f"{name}.py")
     manifest = {
         "schema_version": "verifier_manifest.v1",
-        "name": "diffusionledger-verify",
+        "name": "assay-verify",
         "version": version,
         "field_rule_registry": {
             "version": FIELD_RULE_REGISTRY_VERSION,
@@ -128,7 +128,7 @@ def build(output_directory: Path, root: Path = ROOT) -> dict[str, object]:
     payload = SHEBANG + buffer.getvalue()
 
     output_directory.mkdir(parents=True, exist_ok=True)
-    output = output_directory / f"diffusionledger-verify-{version}.pyz"
+    output = output_directory / f"assay-verify-{version}.pyz"
     output.write_bytes(payload)
     return {
         "verifier": output.name,

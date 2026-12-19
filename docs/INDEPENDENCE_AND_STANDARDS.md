@@ -1,6 +1,6 @@
 # Independence and standards note
 
-This note states what Asterward Diffusion Ledger keeps separate, and shows
+This note states what Asterward Assay keeps separate, and shows
 where an evidence pack can support an organisation that follows Australia's
 Guidance for AI Adoption. It makes no conformance claim.
 
@@ -27,22 +27,22 @@ descriptive change in usage, with a bounded confidence grade.
 
 ### The evidence tool is separate from the spend tool
 
-Asterward Relay accounts for and routes AI usage. Asterward Diffusion Ledger
+Asterward Relay accounts for and routes AI usage. Asterward Assay
 produces outcome evidence. They are two products.
 
 * Neither package imports or installs the other.
 * The only connection is the `aggregate_handoff.v1` contract, which is a
   directory of files with a manifest. The contract is published in
   [aggregate handoff](AGGREGATE_HANDOFF.md).
-* Any tool that can write the three aggregate inputs can feed the Ledger. The
-  Ledger does not need Relay.
+* Any tool that can write the three aggregate inputs can feed Assay. Assay
+  does not need Relay.
 
 ### Verification does not depend on the producer
 
 Anyone holding an evidence pack can check it without the organisation that
 produced it and without the rest of this package.
 
-* `diffusionledger-verify` is a standalone verifier. It is one file, needs
+* `assay-verify` is a standalone verifier. It is one file, needs
   only Python, reads files only, and never calls a model, starts a process or
   opens a network connection. See [installation](INSTALLATION.md).
 * It recomputes the analysis, grade, template wording and digests from the
@@ -75,9 +75,9 @@ Voluntary AI Safety Standard page now states that the standard is no longer in
 use and has been replaced by this guidance.
 
 The guidance is about governing the AI systems an organisation builds or
-uses. The Ledger does not govern an AI system. It measures outcomes around AI
+uses. Assay does not govern an AI system. It measures outcomes around AI
 use. The crosswalk therefore shows where a pack can serve as a record inside
-an organisation's own practice. It does not show that using the Ledger meets
+an organisation's own practice. It does not show that using Assay meets
 any practice.
 
 We found no practice dedicated to measuring realised benefits. The closest

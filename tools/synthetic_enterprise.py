@@ -1,4 +1,4 @@
-"""Seeded synthetic enterprise scenarios for Asterward Diffusion Ledger.
+"""Seeded synthetic enterprise scenarios for Asterward Assay.
 
 Every value this tool writes is synthetic. Published studies set only the
 plausible range of two parameters; see ``CALIBRATION``. No study data, person
@@ -552,7 +552,7 @@ def analyse_scenario(name: str, output: Path) -> dict:
     completed = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "diffusionledger.py"),
+            str(ROOT / "assay.py"),
             "analyse",
             "--usage", str(folder / "usage.csv"),
             "--cycle-time", str(folder / "cycle_time.csv"),
@@ -571,7 +571,7 @@ def analyse_scenario(name: str, output: Path) -> dict:
         summary["evidence_pack_written"] = pack_path.exists()
         return summary
     verified = subprocess.run(
-        [sys.executable, str(ROOT / "diffusionledger.py"), "verify", "--pack", str(pack_path)],
+        [sys.executable, str(ROOT / "assay.py"), "verify", "--pack", str(pack_path)],
         capture_output=True,
         text=True,
         check=False,
@@ -640,7 +640,7 @@ SWEEP_RUNS = 500
 def sweep(runs: int = SWEEP_RUNS) -> dict:
     """Grade every scenario over ``runs`` independent seeds, in process."""
     sys.path.insert(0, str(ROOT))
-    from diffusionledger_core.api import (
+    from assay_core.api import (
         EvidenceError,
         analyse_evidence,
         load_cycle_time_rows,

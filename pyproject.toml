@@ -3,9 +3,9 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "diffusionledger"
+name = "assay"
 version = "0.5.0"
-description = "Asterward Diffusion Ledger: privacy guarded, deterministic aggregate evidence packs and human review"
+description = "Asterward Assay: privacy guarded, deterministic aggregate evidence packs and human review"
 authors = [{ name = "Asterward" }]
 readme = "README.md"
 requires-python = ">=3.11"
@@ -14,16 +14,16 @@ license-files = ["LICENSE"]
 dependencies = []
 
 [project.scripts]
-diffusionledger = "diffusionledger_core.cli:main"
-diffusionledger-verify = "diffusionledger_core.verifier:main"
+assay = "assay_core.cli:main"
+assay-verify = "assay_core.verifier:main"
 
 [tool.setuptools]
-py-modules = ["diffusionledger"]
+py-modules = ["assay"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["diffusionledger_core*"]
+include = ["assay_core*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-diffusionledger_core = ["resources/*.json", "resources/*.csv"]
+assay_core = ["resources/*.json", "resources/*.csv"]

@@ -10,7 +10,7 @@ import urllib.error
 from pathlib import Path
 from unittest import mock
 
-from diffusionledger_core.model_adapter import (
+from assay_core.model_adapter import (
     CommandAdapter, ModelError, OpenAICompatibleAdapter, adapter_from_config,
 )
 
@@ -73,7 +73,7 @@ class ModelAdapterTests(unittest.TestCase):
         opener = mock.Mock()
         opener.open.return_value = FakeResponse(json.dumps(envelope).encode())
         with mock.patch.dict(os.environ, {"MODEL_TEST_KEY": "synthetic-test-key"}), mock.patch(
-            "diffusionledger_core.model_adapter.urllib.request.build_opener", return_value=opener,
+            "assay_core.model_adapter.urllib.request.build_opener", return_value=opener,
         ):
             result = adapter.generate({"eligible": ["narrative.usage"]}, "Select IDs.")
         request = opener.open.call_args.args[0]
@@ -90,7 +90,7 @@ class ModelAdapterTests(unittest.TestCase):
             adapter.endpoint, 400, "The requested model is not supported", {}, io.BytesIO(b"DO_NOT_DISCLOSE"),
         )
         with mock.patch.dict(os.environ, {"MODEL_TEST_KEY": "synthetic-test-key"}), mock.patch(
-            "diffusionledger_core.model_adapter.urllib.request.build_opener", return_value=opener,
+            "assay_core.model_adapter.urllib.request.build_opener", return_value=opener,
         ), self.assertRaises(ModelError) as result:
             adapter.generate({}, "Return JSON.")
         self.assertEqual("model_provider_rejected", result.exception.code)

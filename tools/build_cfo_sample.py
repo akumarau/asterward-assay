@@ -22,12 +22,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from diffusionledger_core import verifier  # noqa: E402
-from diffusionledger_core.api import (  # noqa: E402
+from assay_core import verifier  # noqa: E402
+from assay_core.api import (  # noqa: E402
     attest_pack,
     build_evidence_pack,
 )
-from diffusionledger_core.templates import _render_template  # noqa: E402
+from assay_core.templates import _render_template  # noqa: E402
 
 SCENARIO = ROOT / "data" / "scenarios" / "quality_held_with_comparison"
 OUTPUT = ROOT / "docs" / "samples" / "cfo_evidence_pack_sample.html"

@@ -1,4 +1,4 @@
-"""Vendor export adapters for the ledger usage input.
+"""Vendor export adapters for the Assay usage input.
 
 Each adapter turns one vendor usage export into the existing five column usage
 aggregate. An adapter never infers a population: the cohort size is declared in

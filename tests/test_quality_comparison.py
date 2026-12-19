@@ -14,14 +14,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import diffusionledger as ledger  # noqa: E402
-from diffusionledger_core import verifier  # noqa: E402
-from diffusionledger_core.analysis import analyse_evidence  # noqa: E402
-from diffusionledger_core.contracts import (  # noqa: E402
+import assay  # noqa: E402
+from assay_core import verifier  # noqa: E402
+from assay_core.analysis import analyse_evidence  # noqa: E402
+from assay_core.contracts import (  # noqa: E402
     CEILING_TEXT_TO_ID,
     COMPARISON_SHARE_LIMIT,
 )
-from diffusionledger_core.jsonio import canonical_digest  # noqa: E402
+from assay_core.jsonio import canonical_digest  # noqa: E402
 
 
 EXTENDED = ROOT / "data" / "quality_comparison"
@@ -278,33 +278,33 @@ class QualityGradingTests(unittest.TestCase):
 class QualityInputRulesTests(unittest.TestCase):
     def test_a_declared_measure_requires_the_quality_input(self) -> None:
         usage, cycle = _unit_rows()
-        with self.assertRaises(ledger.DataValidationError):
+        with self.assertRaises(assay.DataValidationError):
             analyse_evidence(usage, cycle, _unit_plan())
 
     def test_a_quality_input_without_a_declared_measure_is_refused(self) -> None:
         usage, cycle = _unit_rows()
-        with self.assertRaises(ledger.DataValidationError):
+        with self.assertRaises(assay.DataValidationError):
             analyse_evidence(usage, cycle, _unit_plan(measured=False), _quality_rows())
 
     def test_quality_rows_outside_the_plan_are_refused(self) -> None:
         usage, cycle = _unit_rows()
         rows = _quality_rows()
         rows[0]["period"] = "2026-W20"
-        with self.assertRaises(ledger.DataValidationError):
+        with self.assertRaises(assay.DataValidationError):
             analyse_evidence(usage, cycle, _unit_plan(), rows)
 
     def test_quality_rows_for_a_comparison_cohort_are_refused(self) -> None:
         usage, cycle = _unit_rows(comparison_review=FLAT_COMPARISON)
         rows = _quality_rows()
         rows[0]["cohort_id"] = "cohort_c"
-        with self.assertRaises(ledger.DataValidationError):
+        with self.assertRaises(assay.DataValidationError):
             analyse_evidence(usage, cycle, _unit_plan(comparison=True), rows)
 
     def test_quality_cohort_size_must_agree_with_the_other_inputs(self) -> None:
         usage, cycle = _unit_rows()
         rows = _quality_rows()
         rows[0]["cohort_size"] = 21
-        with self.assertRaises(ledger.DataValidationError):
+        with self.assertRaises(assay.DataValidationError):
             analyse_evidence(usage, cycle, _unit_plan(), rows)
 
     def _refused(self, text: str, error: type[Exception]) -> None:
@@ -312,31 +312,31 @@ class QualityInputRulesTests(unittest.TestCase):
             path = Path(directory) / "quality.csv"
             path.write_text(text, encoding="utf-8")
             with self.assertRaises(error):
-                ledger.load_quality_rows(path)
+                assay.load_quality_rows(path)
 
     def test_quality_file_contract(self) -> None:
         header = "period,cohort_id,cohort_size,assessed_items,exception_items\n"
-        rows = ledger.load_quality_rows(QUALITY)
+        rows = assay.load_quality_rows(QUALITY)
         self.assertEqual(16, len(rows))
-        self._refused(header + "2026-W23,ops,24,30,31\n", ledger.DataValidationError)
-        self._refused(header + "2026-W23,ops,24,0,0\n", ledger.DataValidationError)
-        self._refused(header + "2026-W23,ops,24,30,-1\n", ledger.DataValidationError)
+        self._refused(header + "2026-W23,ops,24,30,31\n", assay.DataValidationError)
+        self._refused(header + "2026-W23,ops,24,0,0\n", assay.DataValidationError)
+        self._refused(header + "2026-W23,ops,24,30,-1\n", assay.DataValidationError)
         self._refused(
             header + "2026-W23,ops,24,30,3\n2026-W23,ops,24,30,3\n",
-            ledger.DataValidationError,
+            assay.DataValidationError,
         )
         self._refused(
             "period,cohort_id,cohort_size,assessed_items\n2026-W23,ops,24,30\n",
-            ledger.DataValidationError,
+            assay.DataValidationError,
         )
 
     def test_quality_file_keeps_the_privacy_floor(self) -> None:
         header = "period,cohort_id,cohort_size,assessed_items,exception_items\n"
-        self._refused(header + "2026-W23,ops,9,30,3\n", ledger.PrivacyViolation)
+        self._refused(header + "2026-W23,ops,9,30,3\n", assay.PrivacyViolation)
         self._refused(
             "period,cohort_id,cohort_size,assessed_items,exception_items,employee_id\n"
             "2026-W23,ops,24,30,3,E1\n",
-            ledger.PrivacyViolation,
+            assay.PrivacyViolation,
         )
 
 
@@ -425,7 +425,7 @@ class ComparisonCohortTests(unittest.TestCase):
         usage, cycle = _unit_rows(comparison_review=FLAT_COMPARISON)
         plan = _unit_plan(comparison=True)
         plan["cohort_roles"]["comparison"] = ["cohort_d"]
-        with self.assertRaises(ledger.DataValidationError):
+        with self.assertRaises(assay.DataValidationError):
             analyse_evidence(usage, cycle, plan, _quality_rows())
 
 
@@ -437,7 +437,7 @@ class PlanContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "plan.json"
             path.write_text(json.dumps(plan), encoding="utf-8")
-            return ledger.load_plan(path)
+            return assay.load_plan(path)
 
     def test_plan_schema_version_is_unchanged(self) -> None:
         self.assertEqual("2.0", self._plan()["schema_version"])
@@ -449,7 +449,7 @@ class PlanContractTests(unittest.TestCase):
         )
 
     def test_a_plan_without_the_new_fields_still_loads(self) -> None:
-        loaded = ledger.load_plan(DEMONSTRATION / "baseline_plan.json")
+        loaded = assay.load_plan(DEMONSTRATION / "baseline_plan.json")
         self.assertIsNone(loaded["quality_guardrail"]["measure"])
         self.assertIsNone(loaded["quality_guardrail"]["maximum_exception_rate_increase"])
         self.assertIsNone(loaded["cohort_roles"])
@@ -473,11 +473,11 @@ class PlanContractTests(unittest.TestCase):
                         del plan["quality_guardrail"][key]
                     else:
                         plan["quality_guardrail"][key] = value
-                with self.assertRaises(ledger.DataValidationError):
+                with self.assertRaises(assay.DataValidationError):
                     self._load(plan)
         plan = self._plan()
         plan["quality_guardrail"]["sampling"] = "all"
-        with self.assertRaises(ledger.DataValidationError):
+        with self.assertRaises(assay.DataValidationError):
             self._load(plan)
 
     def test_cohort_role_rules(self) -> None:
@@ -503,16 +503,16 @@ class PlanContractTests(unittest.TestCase):
             with self.subTest(case=label):
                 plan = self._plan()
                 plan["cohort_roles"] = roles
-                with self.assertRaises(ledger.DataValidationError):
+                with self.assertRaises(assay.DataValidationError):
                     self._load(plan)
         plan = self._plan()
         plan["cohort_roles"]["comparison"] = ["jane.citizen@example.com"]
-        with self.assertRaises(ledger.EvidenceError):
+        with self.assertRaises(assay.EvidenceError):
             self._load(plan)
 
 
 def _extended_pack() -> dict:
-    return ledger.build_evidence_pack(USAGE, CYCLE, PLAN, quality_path=QUALITY)
+    return assay.build_evidence_pack(USAGE, CYCLE, PLAN, quality_path=QUALITY)
 
 
 def _rehash(pack: dict) -> dict:
@@ -536,7 +536,7 @@ class EvidencePackTests(unittest.TestCase):
         self.assertEqual(expected, self.pack)
         self.assertEqual("2.0", self.pack["schema_version"])
         self.assertEqual("2.5.0", self.evidence["field_rule_registry"]["version"])
-        self.assertTrue(ledger.verify_pack_integrity(self.pack)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(self.pack)["overall_valid"])
 
     def test_pack_records_the_quality_input_and_grades_high(self) -> None:
         manifest = self.evidence["input_manifest"]
@@ -580,9 +580,9 @@ class EvidencePackTests(unittest.TestCase):
         self.assertIn("limitation.quality_supplied", limitations)
         self.assertIn("limitation.comparison_descriptive", limitations)
         self.assertNotIn("limitation.quality_missing", limitations)
-        markdown = ledger.render_markdown(self.pack)
+        markdown = assay.render_markdown(self.pack)
         self.assertIn("**Confidence:** High", markdown)
-        html = ledger.render_html(self.pack)
+        html = assay.render_html(self.pack)
         self.assertIn("Quality Exception Rate", html)
         self.assertIn("cohorts not randomly assigned", html)
 
@@ -617,7 +617,7 @@ class EvidencePackTests(unittest.TestCase):
                 forged = copy.deepcopy(self.pack)
                 change(forged["evidence"])
                 self.assertFalse(
-                    ledger.verify_pack_integrity(_rehash(forged))["overall_valid"]
+                    assay.verify_pack_integrity(_rehash(forged))["overall_valid"]
                 )
 
     def test_a_worse_quality_file_lowers_the_grade(self) -> None:
@@ -631,11 +631,11 @@ class EvidencePackTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "quality.csv"
             path.write_text("\n".join(changed) + "\n", encoding="utf-8")
-            pack = ledger.build_evidence_pack(USAGE, CYCLE, PLAN, quality_path=path)
+            pack = assay.build_evidence_pack(USAGE, CYCLE, PLAN, quality_path=path)
         confidence = pack["evidence"]["analysis"]["confidence"]
         self.assertEqual("Low", confidence["grade"])
         self.assertIn("confidence.quality_worsened", confidence["reason_codes"])
-        self.assertTrue(ledger.verify_pack_integrity(pack)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(pack)["overall_valid"])
 
     def test_insufficient_evidence_suppresses_the_new_comparative_values(self) -> None:
         plan = json.loads(PLAN.read_text(encoding="utf-8"))
@@ -643,7 +643,7 @@ class EvidencePackTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "plan.json"
             path.write_text(json.dumps(plan), encoding="utf-8")
-            pack = ledger.build_evidence_pack(USAGE, CYCLE, path, quality_path=QUALITY)
+            pack = assay.build_evidence_pack(USAGE, CYCLE, path, quality_path=QUALITY)
         analysis = pack["evidence"]["analysis"]
         self.assertEqual("Insufficient", analysis["confidence"]["grade"])
         self.assertTrue(analysis["comparative_metrics_suppressed"])
@@ -654,10 +654,10 @@ class EvidencePackTests(unittest.TestCase):
             analysis["comparison"]["adopter_improvement_exceeds_twice_comparison"]
         )
         self.assertNotIn("narrative.quality", pack["evidence"]["narrative"]["sentence_ids"])
-        self.assertTrue(ledger.verify_pack_integrity(pack)["overall_valid"])
+        self.assertTrue(assay.verify_pack_integrity(pack)["overall_valid"])
 
     def test_the_demonstration_pack_carries_null_quality_and_comparison(self) -> None:
-        pack = ledger.build_evidence_pack(
+        pack = assay.build_evidence_pack(
             DEMONSTRATION / "usage_aggregates.csv",
             DEMONSTRATION / "cycle_time_aggregates.csv",
             DEMONSTRATION / "baseline_plan.json",
@@ -674,7 +674,7 @@ class EvidencePackTests(unittest.TestCase):
 class CommandLineTests(unittest.TestCase):
     def _run(self, *arguments: str) -> subprocess.CompletedProcess:
         return subprocess.run(
-            [sys.executable, str(ROOT / "diffusionledger.py"), *arguments],
+            [sys.executable, str(ROOT / "assay.py"), *arguments],
             capture_output=True,
             text=True,
             check=False,
@@ -725,7 +725,7 @@ class CommandLineTests(unittest.TestCase):
             self.assertFalse(json.loads(printed.getvalue())["overall_valid"])
 
     def test_verifier_reports_no_quality_input_for_a_pack_without_one(self) -> None:
-        pack = ledger.build_evidence_pack(
+        pack = assay.build_evidence_pack(
             DEMONSTRATION / "usage_aggregates.csv",
             DEMONSTRATION / "cycle_time_aggregates.csv",
             DEMONSTRATION / "baseline_plan.json",

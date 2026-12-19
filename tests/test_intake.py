@@ -10,19 +10,19 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from diffusionledger_core.cli import main as cli_main
-from diffusionledger_core.contracts import DataValidationError, PrivacyViolation
-from diffusionledger_core.evidence import build_evidence_pack_from_snapshots
-from diffusionledger_core.handoff import analyse_handoff, export_adapter_handoff
-from diffusionledger_core.handoff_protocol import (
+from assay_core.cli import main as cli_main
+from assay_core.contracts import DataValidationError, PrivacyViolation
+from assay_core.evidence import build_evidence_pack_from_snapshots
+from assay_core.handoff import analyse_handoff, export_adapter_handoff
+from assay_core.handoff_protocol import (
     HandoffError,
     build_manifest,
     producer_registry,
     publish_bundle,
     read_bundle,
 )
-from diffusionledger_core.intake import ADAPTER_VERSION, ADAPTERS, convert_usage_export
-from diffusionledger_core.resources import resource_bytes, resource_json
+from assay_core.intake import ADAPTER_VERSION, ADAPTERS, convert_usage_export
+from assay_core.resources import resource_bytes, resource_json
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "data" / "intake" / "usage_metrics_report"

@@ -11,9 +11,9 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import diffusionledger as ledger  # noqa: E402
-from diffusionledger_core import field_registry as registry_module  # noqa: E402
-from diffusionledger_core import field_rules as rules_module  # noqa: E402
+import assay  # noqa: E402
+from assay_core import field_registry as registry_module  # noqa: E402
+from assay_core import field_rules as rules_module  # noqa: E402
 
 
 USAGE = ROOT / "data" / "usage_aggregates.csv"
@@ -45,14 +45,14 @@ DESCRIPTIVE_METADATA_KEYS = {
 
 
 def _build(plan: Path = PLAN) -> dict:
-    return ledger.build_evidence_pack(USAGE, CYCLE, plan)
+    return assay.build_evidence_pack(USAGE, CYCLE, plan)
 
 
 def _attest(pack: dict) -> dict:
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "pack.json"
         path.write_text(json.dumps(pack), encoding="utf-8")
-        return ledger.attest_pack(
+        return assay.attest_pack(
             path,
             reviewer_role="finance_reviewer",
             reviewer_reference="FIN_REVIEWER_01",
@@ -106,14 +106,14 @@ def _delete(root: dict, path: str) -> dict:
 def _rehash(pack: dict, protected_path: str = "") -> dict:
     changed = copy.deepcopy(pack)
     if protected_path != "pack_digest":
-        changed["pack_digest"] = ledger.canonical_digest(changed["evidence"])
+        changed["pack_digest"] = assay.canonical_digest(changed["evidence"])
     for index, record in enumerate(changed["attestations"]):
         if protected_path != f"attestations[{index}].evidence_digest":
             record["evidence_digest"] = changed["pack_digest"]
     if changed["attestations"] and protected_path != "attested_pack_digest":
         source = copy.deepcopy(changed)
         source.pop("attested_pack_digest", None)
-        changed["attested_pack_digest"] = ledger.canonical_digest(source)
+        changed["attested_pack_digest"] = assay.canonical_digest(source)
     return changed
 
 
@@ -169,15 +169,15 @@ class ExecutableRegistryTests(unittest.TestCase):
         # The demonstration pack has no quality input or comparison cohort,
         # so the pack that carries both supplies an instance of every rule.
         cls.registry_pack = _attest(
-            ledger.build_evidence_pack(
+            assay.build_evidence_pack(
                 EXTENDED / "usage_aggregates.csv",
                 EXTENDED / "cycle_time_aggregates.csv",
                 EXTENDED / "baseline_plan.json",
                 quality_path=EXTENDED / "quality_aggregates.csv",
             )
         )
-        cls.registry = ledger.get_field_rule_registry()
-        resolved = ledger.field_rule_coverage(cls.registry_pack)["resolved"]
+        cls.registry = assay.get_field_rule_registry()
+        resolved = assay.field_rule_coverage(cls.registry_pack)["resolved"]
         cls.instances: dict[str, list[str]] = {}
         for path, pattern in resolved.items():
             cls.instances.setdefault(pattern, []).append(path)
@@ -197,7 +197,7 @@ class ExecutableRegistryTests(unittest.TestCase):
                     self.assertLessEqual(non_null_types, {"integer", "number"})
 
     def test_all_executable_metadata_is_type_compatible_and_structurally_valid(self) -> None:
-        self.assertTrue(ledger.validate_field_rule_registry_definition(self.registry))
+        self.assertTrue(assay.validate_field_rule_registry_definition(self.registry))
         unique_cardinalities = {
             "zero_or_more_unique",
             "one_or_more_unique",
@@ -224,17 +224,17 @@ class ExecutableRegistryTests(unittest.TestCase):
                     self.assertTrue(rule["enum"])
                     self.assertEqual(
                         len(rule["enum"]),
-                        len({ledger.canonical_digest(item) for item in rule["enum"]}),
+                        len({assay.canonical_digest(item) for item in rule["enum"]}),
                     )
                     self.assertTrue(
                         all(
-                            ledger._registry_value_type(item) in data_types
+                            assay._registry_value_type(item) in data_types
                             for item in rule["enum"]
                         )
                     )
                 if rule["fixed"]:
                     self.assertIn(
-                        ledger._registry_value_type(rule["fixed_value"]),
+                        assay._registry_value_type(rule["fixed_value"]),
                         data_types,
                     )
                     if rule["enum"] is not None:
@@ -346,7 +346,7 @@ class ExecutableRegistryTests(unittest.TestCase):
                     messages = []
                     for _ in range(2):
                         with self.assertRaises(ValueError) as error:
-                            ledger.validate_field_rule_registry_definition(rules)
+                            assay.validate_field_rule_registry_definition(rules)
                         messages.append(str(error.exception))
                     self.assertEqual(messages[0], messages[1])
                     self.assertIn(expected_message, messages[0])
@@ -373,8 +373,8 @@ class ExecutableRegistryTests(unittest.TestCase):
         if rule["enum"] is not None:  # type: ignore[index]
             candidate = _different_enum(value, rule["enum"])  # type: ignore[index]
             self.assertEqual(
-                ledger._registry_value_type(value),
-                ledger._registry_value_type(candidate),
+                assay._registry_value_type(value),
+                assay._registry_value_type(candidate),
                 f"enum mutation changed base type: {pattern}",
             )
             mutations.append(("invalid_enum", path, _replace(self.registry_pack, path, candidate)))
@@ -382,8 +382,8 @@ class ExecutableRegistryTests(unittest.TestCase):
         if rule["fixed"]:  # type: ignore[index]
             candidate = _different_fixed(rule["fixed_value"])  # type: ignore[index]
             self.assertEqual(
-                ledger._registry_value_type(rule["fixed_value"]),  # type: ignore[index]
-                ledger._registry_value_type(candidate),
+                assay._registry_value_type(rule["fixed_value"]),  # type: ignore[index]
+                assay._registry_value_type(candidate),
                 f"fixed-value mutation changed base type: {pattern}",
             )
             mutations.append(
@@ -404,7 +404,7 @@ class ExecutableRegistryTests(unittest.TestCase):
                 if not expects_integer:
                     candidate = float(candidate)
                 self.assertIn(
-                    ledger._registry_value_type(candidate),
+                    assay._registry_value_type(candidate),
                     rule["data_types"],  # type: ignore[index]
                     f"lower-bound mutation changed base type: {pattern}",
                 )
@@ -414,7 +414,7 @@ class ExecutableRegistryTests(unittest.TestCase):
                 if not expects_integer:
                     candidate = float(candidate)
                 self.assertIn(
-                    ledger._registry_value_type(candidate),
+                    assay._registry_value_type(candidate),
                     rule["data_types"],  # type: ignore[index]
                     f"upper-bound mutation changed base type: {pattern}",
                 )
@@ -426,7 +426,7 @@ class ExecutableRegistryTests(unittest.TestCase):
             lower = bounds[0] if bounds is not None else None
             if lower is not None and candidate <= lower:
                 candidate += lower
-            self.assertEqual("number", ledger._registry_value_type(candidate))
+            self.assertEqual("number", assay._registry_value_type(candidate))
             self.assertIn("number", rule["data_types"])  # type: ignore[index]
             mutations.append(
                 ("noncanonical_precision", path, _replace(self.registry_pack, path, candidate))
@@ -485,9 +485,9 @@ class ExecutableRegistryTests(unittest.TestCase):
         failures = []
         mutation_count = 0
         dimensions = set()
-        cached_match = functools.lru_cache(maxsize=None)(ledger._field_pattern_matches)
-        cached_rules = functools.lru_cache(maxsize=None)(ledger.resolve_field_rules)
-        cached_rule = functools.lru_cache(maxsize=None)(ledger.resolve_field_rule)
+        cached_match = functools.lru_cache(maxsize=None)(assay._field_pattern_matches)
+        cached_rules = functools.lru_cache(maxsize=None)(assay.resolve_field_rules)
+        cached_rule = functools.lru_cache(maxsize=None)(assay.resolve_field_rule)
         with (
             mock.patch.object(registry_module, "_field_pattern_matches", cached_match),
             mock.patch.object(rules_module, "_field_pattern_matches", cached_match),
@@ -503,7 +503,7 @@ class ExecutableRegistryTests(unittest.TestCase):
                 for dimension, path, changed in self._mutations_for_rule(rule):
                     mutation_count += 1
                     dimensions.add(dimension)
-                    if ledger.validate_pack_against_registry(changed):
+                    if assay.validate_pack_against_registry(changed):
                         failures.append((rule["path_pattern"], path, dimension))
         self.assertGreaterEqual(mutation_count, len(self.registry) * 2)
         self.assertEqual(
@@ -572,7 +572,7 @@ class ExecutableRegistryTests(unittest.TestCase):
             path = Path(directory) / "mutated.json"
             for authority, dimension, field, replacement in probes:
                 with self.subTest(authority=authority, dimension=dimension, path=field):
-                    rule = ledger.resolve_field_rule(field)
+                    rule = assay.resolve_field_rule(field)
                     self.assertEqual(authority, rule["authority_class"])
                     if dimension == "required_presence":
                         changed = _delete(self.attested, field)
@@ -587,11 +587,11 @@ class ExecutableRegistryTests(unittest.TestCase):
                         changed = _replace(self.attested, field, [original[0], original[0]])
                     else:
                         changed = _replace(self.attested, field, replacement)
-                    self.assertFalse(ledger.validate_pack_against_registry(changed))
+                    self.assertFalse(assay.validate_pack_against_registry(changed))
                     changed = _rehash(changed, field)
-                    self.assertFalse(ledger.verify_pack_integrity(changed)["overall_valid"])
+                    self.assertFalse(assay.verify_pack_integrity(changed)["overall_valid"])
                     path.write_text(json.dumps(changed), encoding="utf-8")
-                    with self.assertRaises(ledger.AttestationError):
+                    with self.assertRaises(assay.AttestationError):
                         _attest(changed)
                     covered_authorities.add(authority)
                     covered_dimensions.add(dimension)
@@ -617,10 +617,10 @@ class FinanceRegistryBoundaryTests(unittest.TestCase):
                 cls.derived_packs[missing] = _build(plan_path)
 
     def _assert_all_entry_points_refuse(self, pack: dict) -> None:
-        self.assertFalse(ledger.validate_pack_against_registry(pack))
+        self.assertFalse(assay.validate_pack_against_registry(pack))
         changed = _rehash(pack)
-        self.assertFalse(ledger.verify_pack_integrity(changed)["overall_valid"])
-        with self.assertRaises(ledger.AttestationError):
+        self.assertFalse(assay.verify_pack_integrity(changed)["overall_valid"])
+        with self.assertRaises(assay.AttestationError):
             _attest(changed)
 
     def _assert_local_metadata_refuses(self, pack: dict) -> None:
@@ -629,7 +629,7 @@ class FinanceRegistryBoundaryTests(unittest.TestCase):
             "_validate_named_cross_field_invariants",
             return_value=True,
         ):
-            self.assertFalse(ledger.validate_pack_against_registry(pack))
+            self.assertFalse(assay.validate_pack_against_registry(pack))
 
     def test_finance_containers_and_boolean_have_no_numeric_metadata(self) -> None:
         for path in (
@@ -637,7 +637,7 @@ class FinanceRegistryBoundaryTests(unittest.TestCase):
             "evidence.financial_values.currency_consistency",
         ):
             with self.subTest(path=path):
-                rule = ledger.resolve_field_rule(path)
+                rule = assay.resolve_field_rule(path)
                 self.assertIn("object", rule["data_types"])
                 self.assertIsNone(rule["bounds"])
                 self.assertIsNone(rule["bounds_inclusive"])
@@ -646,7 +646,7 @@ class FinanceRegistryBoundaryTests(unittest.TestCase):
         boolean_path = (
             "evidence.financial_values.currency_consistency.within_two_percent"
         )
-        boolean_rule = ledger.resolve_field_rule(boolean_path)
+        boolean_rule = assay.resolve_field_rule(boolean_path)
         self.assertEqual(("boolean",), boolean_rule["data_types"])
         self.assertIsNone(boolean_rule["bounds"])
         self.assertIsNone(boolean_rule["bounds_inclusive"])
@@ -668,17 +668,17 @@ class FinanceRegistryBoundaryTests(unittest.TestCase):
         )
         for path, out_of_bounds in cases:
             with self.subTest(path=path):
-                rule = ledger.resolve_field_rule(path)
+                rule = assay.resolve_field_rule(path)
                 self.assertIn("number", rule["data_types"])
                 self.assertIsNotNone(rule["bounds"])
                 self.assertIsNotNone(rule["bounds_inclusive"])
                 self.assertEqual(6, rule["canonical_precision"])
-                self.assertEqual("number", ledger._registry_value_type(out_of_bounds))
+                self.assertEqual("number", assay._registry_value_type(out_of_bounds))
                 self._assert_local_metadata_refuses(
                     _replace(self.supplied_supplied, path, out_of_bounds)
                 )
                 noncanonical = 0.6500001
-                self.assertEqual("number", ledger._registry_value_type(noncanonical))
+                self.assertEqual("number", assay._registry_value_type(noncanonical))
                 lower, upper = rule["bounds"]
                 self.assertTrue(lower is None or noncanonical > lower)
                 self.assertTrue(upper is None or noncanonical < upper)
@@ -697,9 +697,9 @@ class FinanceRegistryBoundaryTests(unittest.TestCase):
             ("supplied_aud_derived_usd", self.derived_packs["usd"]),
         ):
             with self.subTest(case=label):
-                self.assertTrue(ledger.validate_pack_against_registry(pack))
-                self.assertTrue(ledger.verify_pack_integrity(pack)["overall_valid"])
-                self.assertTrue(ledger.verify_pack_integrity(_attest(pack))["overall_valid"])
+                self.assertTrue(assay.validate_pack_against_registry(pack))
+                self.assertTrue(assay.verify_pack_integrity(pack)["overall_valid"])
+                self.assertTrue(assay.verify_pack_integrity(_attest(pack))["overall_valid"])
 
     def test_coherent_both_derived_circular_pack_is_refused(self) -> None:
         pack = copy.deepcopy(self.derived_packs["usd"])

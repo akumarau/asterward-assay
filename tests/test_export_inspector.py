@@ -11,9 +11,9 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from diffusionledger_core.cli import main as cli_main
-from diffusionledger_core.contracts import DataValidationError, MAX_AGGREGATE_INPUT_BYTES
-from diffusionledger_core.export_inspector import (
+from assay_core.cli import main as cli_main
+from assay_core.contracts import DataValidationError, MAX_AGGREGATE_INPUT_BYTES
+from assay_core.export_inspector import (
     EXPORT_STRUCTURE_SCHEMA,
     MAX_OBJECT_KEYS,
     inspect_export,
@@ -321,7 +321,7 @@ class LayoutTests(unittest.TestCase):
         from unittest import mock
 
         with mock.patch(
-            "diffusionledger_core.export_inspector._decode", side_effect=ValueError("zq-key-48151623")
+            "assay_core.export_inspector._decode", side_effect=ValueError("zq-key-48151623")
         ):
             with self.assertRaises(DataValidationError) as caught:
                 inspect_export(b"Team,Count\nalpha,1\n")

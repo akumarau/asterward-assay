@@ -22,7 +22,7 @@ It never downloads Python, changes execution policy or installs into the
 global Python environment.
 
 The optimizer archive demonstrates actual accounting, plan validation and a
-synthetic approval/refusal. The ledger archive generates evidence, refuses
+synthetic approval/refusal. The Assay archive generates evidence, refuses
 an undersized cohort and verifies a declared synthetic review decision.
 The combined archive installs both packages and runs the real aggregate handoff.
 
@@ -42,11 +42,11 @@ python -m venv .demo-env
 .\.demo-env\Scripts\python.exe -I -m asterward_relay demo --output .\optimizer-demo
 ```
 
-For Asterward Diffusion Ledger, substitute:
+For Asterward Assay, substitute:
 
 ```powershell
-.\.demo-env\Scripts\python.exe -I -m pip install --disable-pip-version-check --no-index --no-deps .\diffusionledger-0.5.0-py3-none-any.whl
-.\.demo-env\Scripts\python.exe -I -m diffusionledger_core demo --output .\ledger-demo
+.\.demo-env\Scripts\python.exe -I -m pip install --disable-pip-version-check --no-index --no-deps .\assay-0.5.0-py3-none-any.whl
+.\.demo-env\Scripts\python.exe -I -m assay_core demo --output .\assay-demo
 ```
 
 Use a new output directory for each demonstration. Existing demo artifacts
@@ -54,25 +54,25 @@ are not silently overwritten. These are illustrative data and review choices,
 not measured savings or actual approvals.
 
 Installed console commands are also available under the environment's
-`Scripts` folder: `asterward-relay`, `diffusionledger` and
-`diffusionledger-verify`.
+`Scripts` folder: `asterward-relay`, `assay` and
+`assay-verify`.
 
 ## Standalone verifier
 
 An auditor does not need to install the package to check an evidence pack.
-`diffusionledger-verify-0.5.0.pyz` is one file. It needs Python 3.11 or newer
+`assay-verify-0.5.0.pyz` is one file. It needs Python 3.11 or newer
 and nothing else.
 
 ```powershell
-python -I .\diffusionledger-verify-0.5.0.pyz .\evidence_pack.json
-python -I .\diffusionledger-verify-0.5.0.pyz .\evidence_pack.json --usage .\usage.csv --cycle-time .\cycle_time.csv --plan .\plan.json
-python -I .\diffusionledger-verify-0.5.0.pyz .\evidence_pack.json --quality .\quality.csv
-python -I .\diffusionledger-verify-0.5.0.pyz .\evidence_pack.json --json
+python -I .\assay-verify-0.5.0.pyz .\evidence_pack.json
+python -I .\assay-verify-0.5.0.pyz .\evidence_pack.json --usage .\usage.csv --cycle-time .\cycle_time.csv --plan .\plan.json
+python -I .\assay-verify-0.5.0.pyz .\evidence_pack.json --quality .\quality.csv
+python -I .\assay-verify-0.5.0.pyz .\evidence_pack.json --json
 ```
 
 | Property | Detail |
 | --- | --- |
-| Checks | Pack schema, evidence digest, attestation digest, run identifier and field rule registry. These are the checks `diffusionledger verify` runs. |
+| Checks | Pack schema, evidence digest, attestation digest, run identifier and field rule registry. These are the checks `assay verify` runs. |
 | Original inputs | Optional. Each supplied file is matched to the pack's input manifest by exact SHA-256 and byte size. A mismatch fails the run. `--quality` applies to a pack built with a quality input. Supplying it for any other pack fails the run. |
 | Exit codes | 0 when every check passes. 5 when a check fails or the pack cannot be read. 2 for a usage error. |
 | Registry | One verifier checks one field rule registry version. It names the pack's version when they differ. |
@@ -80,19 +80,19 @@ python -I .\diffusionledger-verify-0.5.0.pyz .\evidence_pack.json --json
 | Behaviour | Reads files and writes to standard output. No model, process or network use. |
 
 Build it from a checkout with `python tools/build_verifier.py`. It writes
-`dist/diffusionledger-verify-0.5.0.pyz` and prints its SHA-256. The build is
+`dist/assay-verify-0.5.0.pyz` and prints its SHA-256. The build is
 byte for byte reproducible from the same source, so two parties can build it
 and compare digests. The digest is a checksum record, not a publisher
 signature.
 
-The installed `diffusionledger-verify` command runs the same code. See the
+The installed `assay-verify` command runs the same code. See the
 [independence and standards note](INDEPENDENCE_AND_STANDARDS.md) for what a
 pass does and does not establish.
 
 ## Optional host bundle
 
 The optional host archive contains the model neutral agent profile, its own
-Python code, resources, tests and build files. Asterward Diffusion Ledger also includes
+Python code, resources, tests and build files. Asterward Assay also includes
 the synthetic sample inputs and golden output referenced by its instructions.
 It can be copied without relying on a personal tools folder.
 
@@ -108,8 +108,8 @@ The explicit command path is:
 
 ```powershell
 .\.demo-env\Scripts\python.exe -I -m asterward_relay export-demo --output .\combined\handoff
-.\.demo-env\Scripts\python.exe -I -m diffusionledger_core analyse-handoff --bundle .\combined\handoff --output .\combined\evidence
-.\.demo-env\Scripts\python.exe -I -m diffusionledger_core verify --pack .\combined\evidence\evidence_pack.json
+.\.demo-env\Scripts\python.exe -I -m assay_core analyse-handoff --bundle .\combined\handoff --output .\combined\evidence
+.\.demo-env\Scripts\python.exe -I -m assay_core verify --pack .\combined\evidence\evidence_pack.json
 ```
 
 The consumer uses the exact validated snapshots. `cost_context.json` remains
@@ -130,11 +130,11 @@ asterward-relay review --request .\task.json --output .\review.json
 An omitted pricebook produces unknown monetary amounts, not zero cost.
 The review produces a plan and an approval digest. It does not execute the task.
 
-Existing Asterward Diffusion Ledger inputs and commands remain supported:
+Existing Asterward Assay inputs and commands remain supported:
 
 ```powershell
-diffusionledger analyse --usage .\usage.csv --cycle-time .\outcomes.csv --plan .\plan.json --output .\evidence
-diffusionledger verify --pack .\evidence\evidence_pack.json
+assay analyse --usage .\usage.csv --cycle-time .\outcomes.csv --plan .\plan.json --output .\evidence
+assay verify --pack .\evidence\evidence_pack.json
 ```
 
 Use approved aggregate sources and all existing privacy and evidence rules.
@@ -164,10 +164,10 @@ variable, not the file. Native tool calling is not required.
 
 ```powershell
 asterward-relay review --request .\task.json --model-config .\model.json --approve-model-input --output .\review.json
-diffusionledger analyse --usage .\usage.csv --cycle-time .\outcomes.csv --plan .\plan.json --output .\evidence --model-config .\model.json --approve-model-input
+assay analyse --usage .\usage.csv --cycle-time .\outcomes.csv --plan .\plan.json --output .\evidence --model-config .\model.json --approve-model-input
 ```
 
-The optimizer sends only the approved task object. The ledger sends only
+The optimizer sends only the approved task object. Assay sends only
 eligible sentence IDs and their approved renderings. Neither sends audit stores
 or raw source CSVs. Models cannot grant permissions or supply review approval.
 
@@ -177,7 +177,7 @@ script through the active interpreter. The script reads stdin and returns one
 bounded JSON value. No shell is invoked. Its environment is deliberately
 minimal; it is trusted code, not a sandbox.
 
-The original ledger `--narrative-command` remains supported with its existing
+The original Assay `--narrative-command` remains supported with its existing
 summary protocol. Do not confuse that legacy summary shape with the generic
 adapter envelope.
 

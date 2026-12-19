@@ -1,4 +1,4 @@
-# Asterward Diffusion Ledger Agent Governance
+# Asterward Assay Agent Governance
 
 ## Agent purpose
 

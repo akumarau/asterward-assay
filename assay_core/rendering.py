@@ -31,7 +31,7 @@ def render_markdown(pack: dict[str, Any]) -> str:
     evidence = pack["evidence"]
     analysis = evidence["analysis"]
     lines = [
-        "# Asterward Diffusion Ledger Evidence Pack",
+        "# Asterward Assay Evidence Pack",
         "",
         f"**Contract:** `{CONTRACT_VERSION}`",
         f"**Run identifier:** `{pack['run_id']}`",
@@ -183,7 +183,7 @@ def render_html(
             "<section class='card sidecar'>"
             "<h2>Contextual Optimizer Cost Sidecar (Non-Authoritative)</h2>"
             "<p class='notice'>Separate contextual accounting from Asterward Relay. "
-            "Not a billing invoice, not causal evidence, and not a Asterward Diffusion Ledger finance input.</p>"
+            "Not a billing invoice, not causal evidence, and not an Asterward Assay finance input.</p>"
             f"<p><strong>Coverage:</strong> <code>{esc(str(cov.get('status')))}</code> | "
             f"<strong>Pricebook:</strong> <code>{esc(str(basis.get('id')))} ({esc(str(basis.get('price_kind')))})</code> | "
             f"<strong>Limitations:</strong> <code>{esc(lims)}</code></p>"
@@ -214,13 +214,13 @@ def render_html(
             for rec in attest_rows
         )
     else:
-        attest_items = "<li>No reviewer attestation recorded yet. Run <code>diffusionledger attest</code> to bind a decision.</li>"
+        attest_items = "<li>No reviewer attestation recorded yet. Run <code>assay attest</code> to bind a decision.</li>"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Asterward Diffusion Ledger Executive Review Pack &mdash; {esc(str(pack['run_id']))}</title>
+<title>Asterward Assay Executive Review Pack &mdash; {esc(str(pack['run_id']))}</title>
 <style>
   body {{ font-family: 'Segoe UI', system-ui, sans-serif; margin: 2rem auto; max-width: 980px; color: #111827; background: #f9fafb; line-height: 1.5; }}
   header {{ background: #111827; color: #f9fafb; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; }}
@@ -240,7 +240,7 @@ def render_html(
 </head>
 <body>
 <header>
-  <h1>Asterward Diffusion Ledger Executive Evidence Pack</h1>
+  <h1>Asterward Assay Executive Evidence Pack</h1>
   <div>
     <span class="badge">Confidence: {esc(grade)}</span>
     &nbsp; Contract: <code>{esc(CONTRACT_VERSION)}</code>

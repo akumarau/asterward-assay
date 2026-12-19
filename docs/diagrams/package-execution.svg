@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1360" viewBox="0 0 1320 1360" role="img" aria-labelledby="diagram-title diagram-desc">
-  <title id="diagram-title">Implemented prototype: Asterward Diffusion Ledger execution and refusal flow</title>
+  <title id="diagram-title">Implemented prototype: Asterward Assay execution and refusal flow</title>
   <desc id="diagram-desc">Implemented prototype boundaries, not enterprise deployment evidence. Editable Excalidraw source is supplied beside this SVG. Labels identify module responsibilities, data boundaries and failure paths.</desc>
   <rect width="1320" height="1360" fill="#ffffff" />
   <defs>
@@ -88,7 +88,7 @@
     <tspan x="190.0" y="1146.0">Changed evidence fails</tspan>
   </text>
   <text id="dx-title" x="40" y="48" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="28" text-anchor="start">
-    <tspan x="40" y="48.0">Implemented prototype: Asterward Diffusion Ledger execution and refusal flow</tspan>
+    <tspan x="40" y="48.0">Implemented prototype: Asterward Assay execution and refusal flow</tspan>
   </text>
   <text id="dx-subtitle" x="40" y="111" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="start">
     <tspan x="40" y="111.0">Core evidence works without a model. Privacy gates precede all calculations.</tspan>

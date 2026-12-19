@@ -16,9 +16,9 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import build_verifier  # noqa: E402
-import diffusionledger as ledger  # noqa: E402
-from diffusionledger_core import verifier  # noqa: E402
-from diffusionledger_core.jsonio import canonical_digest  # noqa: E402
+import assay  # noqa: E402
+from assay_core import verifier  # noqa: E402
+from assay_core.jsonio import canonical_digest  # noqa: E402
 
 
 USAGE = ROOT / "data" / "usage_aggregates.csv"
@@ -32,14 +32,14 @@ FORBIDDEN_MODULES = (
     "subprocess",
     "http.client",
     "urllib.request",
-    "diffusionledger_core.model_adapter",
-    "diffusionledger_core.cli",
-    "diffusionledger_core.evidence",
+    "assay_core.model_adapter",
+    "assay_core.cli",
+    "assay_core.evidence",
 )
 
 MODULE_PROBE = (
     "import runpy, sys\n"
-    "sys.argv = ['diffusionledger-verify', sys.argv[2]]\n"
+    "sys.argv = ['assay-verify', sys.argv[2]]\n"
     "try:\n"
     "    runpy.run_path({pyz!r}, run_name='__main__')\n"
     "except SystemExit as stop:\n"
@@ -49,7 +49,7 @@ MODULE_PROBE = (
 
 
 def _build_pack() -> dict:
-    return ledger.build_evidence_pack(USAGE, CYCLE, PLAN)
+    return assay.build_evidence_pack(USAGE, CYCLE, PLAN)
 
 
 def _write(directory: Path, name: str, pack: dict) -> Path:
@@ -99,7 +99,7 @@ class StandaloneVerifierTests(unittest.TestCase):
 
     def test_verifier_agrees_with_the_package_verify_command(self) -> None:
         report = verifier.verify_pack_file(self.pack_path)
-        checks = ledger.verify_pack_integrity(self.pack)
+        checks = assay.verify_pack_integrity(self.pack)
         self.assertEqual(report["overall_valid"], checks["overall_valid"])
         self.assertEqual(report["checks"]["pack_schema"], checks["schema_valid"])
         self.assertEqual(
@@ -161,7 +161,7 @@ class StandaloneVerifierTests(unittest.TestCase):
         self.assertIn("Use the verifier released with registry 2.2.0", result.stdout)
 
     def test_reviewer_records_are_listed_for_an_attested_pack(self) -> None:
-        attested = ledger.attest_pack(
+        attested = assay.attest_pack(
             self.pack_path,
             reviewer_role="finance_reviewer",
             reviewer_reference="FIN_REVIEWER_01",
@@ -234,8 +234,8 @@ class StandaloneVerifierTests(unittest.TestCase):
         self.assertEqual(
             names,
             sorted(
-                ["VERIFIER_MANIFEST.json", "__main__.py", "diffusionledger_core/__init__.py"]
-                + [f"diffusionledger_core/{name}.py" for name in expected_modules]
+                ["VERIFIER_MANIFEST.json", "__main__.py", "assay_core/__init__.py"]
+                + [f"assay_core/{name}.py" for name in expected_modules]
             ),
         )
         self.assertEqual(manifest["excluded_modules"], ["model_adapter"])
@@ -256,8 +256,8 @@ class StandaloneVerifierTests(unittest.TestCase):
         project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         self.assertEqual(verifier.VERIFIER_VERSION, project["project"]["version"])
         self.assertEqual(
-            project["project"]["scripts"]["diffusionledger-verify"],
-            "diffusionledger_core.verifier:main",
+            project["project"]["scripts"]["assay-verify"],
+            "assay_core.verifier:main",
         )
         result = self._run("--version")
         self.assertEqual(result.returncode, 0)

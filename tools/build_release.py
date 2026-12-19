@@ -23,7 +23,7 @@ from pathlib import Path
 
 PRODUCTS = {
     "asterward-relay": ("optimizer", "asterward_relay"),
-    "diffusionledger": ("ledger", "diffusionledger_core"),
+    "assay": ("ledger", "assay_core"),
 }
 
 
@@ -104,7 +104,7 @@ def demo_archive(root: Path, wheels: list[Path], output: Path, mode: str) -> Pat
         if mode == "combined":
             (staging / "docs" / "COMBINED_README.md").write_text(
                 "# Combined demonstration\n\nBoth independent packages install into one isolated environment.\n"
-                "The optimizer exports an approved synthetic bundle. Asterward Diffusion Ledger\n"
+                "The optimizer exports an approved synthetic bundle. Asterward Assay\n"
                 "analyses the exact snapshots and verifies its unchanged evidence schema.\n"
                 "Cost context remains separate from authoritative outcome evidence.\n",
                 encoding="ascii",
@@ -125,7 +125,7 @@ def skill_archive(root: Path, namespace: str, output: Path) -> None:
     if namespace == "asterward_relay":
         required += ["SKILL.md", "AUDIT.md", "ORCHESTRATION.md", "CONTEXT.md", "MODELS.md", "BENCHMARKS.md"]
     else:
-        required += ["AGENTS.md", "diffusionledger.py", "requirements.txt", "data", "golden", "assets"]
+        required += ["AGENTS.md", "assay.py", "requirements.txt", "data", "golden", "assets"]
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for name in required:
             source = root / name

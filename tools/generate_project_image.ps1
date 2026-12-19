@@ -1,6 +1,6 @@
 param(
     [string]$OutputPath = (
-        Join-Path $PSScriptRoot '..\assets\diffusionledger-cover.png'
+        Join-Path $PSScriptRoot '..\assets\assay-cover.png'
     )
 )
 
@@ -149,7 +149,7 @@ try {
 
     $graphics.FillRectangle($accentBrush, 80, 62, 120, 8)
     $graphics.DrawString(
-        'Asterward Diffusion Ledger',
+        'Asterward Assay',
         $titleFont,
         $whiteBrush,
         72,

@@ -1,9 +1,9 @@
-# Asterward Diffusion Ledger implementation handover
+# Asterward Assay implementation handover
 
-Implementation: 0.5.0. Python namespace: `diffusionledger_core`.
+Implementation: 0.5.0. Python namespace: `assay_core`.
 
 The former single implementation is separated into domain modules.
-`diffusionledger.py` remains a compatibility script/import facade.
+`assay.py` remains a compatibility script/import facade.
 Public operations and the original evidence contract stay supported.
 
 ## Authority and dependency direction
@@ -46,7 +46,7 @@ The editable [component](diagrams/package-architecture.excalidraw),
 | `evidence` | `build_evidence_pack` and `build_evidence_pack_from_snapshots`. | Shared composition, privacy before analysis, unchanged schema 2.0. |
 | `narration` | `build_narrative`; existing command boundary and optional adapter. | IDs only, bounded streams/time, visible deterministic fallback, no raw exports. Process and adapter code load only when a narrator runs. |
 | `integrity` | `verify_pack_integrity` recomputes owned relationships and digests. | Rehashing alone cannot authorize changed system fields. Not source authenticity. |
-| `verifier` | `diffusionledger-verify`: `verify_pack_file`, `render_report`, original input matching. Built into one file by `tools/build_verifier.py`. | Reads files only. Imports no process, network, model, input parsing or generation code. |
+| `verifier` | `assay-verify`: `verify_pack_file`, `render_report`, original input matching. Built into one file by `tools/build_verifier.py`. | Reads files only. Imports no process, network, model, input parsing or generation code. |
 | `review` | `attest_pack` binds a deliberate human decision to the pack. | Not a legal signature or endorsement of customer text. |
 | `rendering` | `render_markdown` projects exact authoritative text and contained customer JSON. | No new calculations or claims in presentation. |
 | `storage` | `write_evidence_pack` and staged known artifact replacement. | Failed operations clear stale/partial success outputs. No broad directory deletion. |
@@ -65,7 +65,7 @@ The editable [component](diagrams/package-architecture.excalidraw),
 
 ```python
 from pathlib import Path
-from diffusionledger_core import build_evidence_pack, verify_pack_integrity
+from assay_core import build_evidence_pack, verify_pack_integrity
 
 pack = build_evidence_pack(
     Path("usage.csv"), Path("outcomes.csv"), Path("plan.json"),
@@ -125,7 +125,7 @@ periods, customer supplied synthetic finance values and missing quality guardrai
 `data/quality_comparison` is the same trial with a rework rate input and one
 comparison cohort, and grades High.
 The display remains capped by available evidence. Cost context is an independent
-synthetic estimate, never an observed benefit or ledger finance root.
+synthetic estimate, never an observed benefit or Assay finance root.
 
 The demo records an explicitly declared fictional review decision of `revise`,
 then verifies it. Real finance/business approvals are not automated.

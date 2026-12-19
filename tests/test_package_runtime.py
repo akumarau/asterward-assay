@@ -8,16 +8,16 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from diffusionledger_core.cli import main as cli_main
-from diffusionledger_core.demo import run_demo
-from diffusionledger_core.evidence import build_evidence_pack_from_snapshots
-from diffusionledger_core.handoff import analyse_handoff
-from diffusionledger_core.handoff_protocol import HandoffError, build_manifest, publish_bundle, read_bundle
-from diffusionledger_core.integrity import verify_pack_integrity
-from diffusionledger_core.model_adapter import ModelError, ModelResult
-from diffusionledger_core.plan import build_plan_template
-from diffusionledger_core.rendering import render_html
-from diffusionledger_core.resources import resource_bytes, resource_json
+from assay_core.cli import main as cli_main
+from assay_core.demo import run_demo
+from assay_core.evidence import build_evidence_pack_from_snapshots
+from assay_core.handoff import analyse_handoff
+from assay_core.handoff_protocol import HandoffError, build_manifest, publish_bundle, read_bundle
+from assay_core.integrity import verify_pack_integrity
+from assay_core.model_adapter import ModelError, ModelResult
+from assay_core.plan import build_plan_template
+from assay_core.rendering import render_html
+from assay_core.resources import resource_bytes, resource_json
 
 
 class Selector:
@@ -99,7 +99,7 @@ class PackageRuntimeTests(unittest.TestCase):
                 (root / "bundle" / "cohort_usage.csv").write_bytes(b"changed after validation")
                 return bundle
 
-            with mock.patch("diffusionledger_core.handoff.read_bundle", side_effect=read_then_mutate):
+            with mock.patch("assay_core.handoff.read_bundle", side_effect=read_then_mutate):
                 result = analyse_handoff(root / "bundle", root / "output")
             self.assertEqual(build(), result["pack"])
             self.assertTrue(verify_pack_integrity(result["pack"])["overall_valid"])

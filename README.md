@@ -1,11 +1,11 @@
-# Asterward Diffusion Ledger
+# Asterward Assay
 
-![Asterward Diffusion Ledger: evidence before enterprise AI expansion](assets/diffusionledger-cover.png)
+![Asterward Assay: evidence before enterprise AI expansion](assets/assay-cover.png)
 
 **Evidence a finance reviewer can attest and an auditor can verify alone.**
 
 Enterprises can see AI activity. Few can show a finance reviewer what that
-activity changed. Asterward Diffusion Ledger turns approved aggregate exports
+activity changed. Asterward Assay turns approved aggregate exports
 into an evidence pack about AI usage and one operational outcome. A finance
 reviewer records a decision against that exact pack. Anyone who holds the pack
 can then verify it independently, with one file and no access to the team
@@ -22,9 +22,9 @@ Background article: [Your AI dashboard shows activity. Your CFO wants evidence.]
 
 | Step | Who | What happens | What it produces |
 |---|---|---|---|
-| 1. Build | Analyst | `diffusionledger analyse` reads aggregate usage, aggregate outcomes and a review plan. Privacy gates run before any calculation. | `evidence_pack.json` and a matching Markdown pack. |
-| 2. Attest | Finance reviewer | `diffusionledger attest` records a role, a decision, a date and a reason code. | A reviewer record bound to the pack digest. |
-| 3. Verify | Auditor or any third party | `diffusionledger-verify` recomputes the analysis, the grade, the wording and the digests from the aggregate observations inside the pack. | PASS or FAIL for each check, and the reviewer records found. |
+| 1. Build | Analyst | `assay analyse` reads aggregate usage, aggregate outcomes and a review plan. Privacy gates run before any calculation. | `evidence_pack.json` and a matching Markdown pack. |
+| 2. Attest | Finance reviewer | `assay attest` records a role, a decision, a date and a reason code. | A reviewer record bound to the pack digest. |
+| 3. Verify | Auditor or any third party | `assay-verify` recomputes the analysis, the grade, the wording and the digests from the aggregate observations inside the pack. | PASS or FAIL for each check, and the reviewer records found. |
 
 ### Finance attestation
 
@@ -41,13 +41,13 @@ against. Roles are `finance_reviewer`, `business_owner` and
 
 ### Independent verification
 
-The verifier ships as one file, `diffusionledger-verify-0.5.0.pyz`. It needs
+The verifier ships as one file, `assay-verify-0.5.0.pyz`. It needs
 Python 3.11 or newer and nothing else. It reads files only. It never calls a
 model, starts a process or opens a network connection, and a test enforces
 that.
 
 ```powershell
-python -I .\diffusionledger-verify-0.5.0.pyz .\evidence_pack.attested.json
+python -I .\assay-verify-0.5.0.pyz .\evidence_pack.attested.json
 ```
 
 The report starts with the verifier version, its registry and the pack file
@@ -100,10 +100,10 @@ on it comes from an attested and verified evidence pack.
 ### Try it with the bundled synthetic data
 
 ```powershell
-python .\diffusionledger.py analyse --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json --output .\output
-python .\diffusionledger.py attest --pack .\output\evidence_pack.json --reviewer-role finance_reviewer --reviewer-reference FIN_REVIEWER_01 --decision revise --review-date 2026-09-01 --reason-code quality_evidence_required --output .\output\evidence_pack.attested.json
+python .\assay.py analyse --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json --output .\output
+python .\assay.py attest --pack .\output\evidence_pack.json --reviewer-role finance_reviewer --reviewer-reference FIN_REVIEWER_01 --decision revise --review-date 2026-09-01 --reason-code quality_evidence_required --output .\output\evidence_pack.attested.json
 python .\tools\build_verifier.py
-python -I .\dist\diffusionledger-verify-0.5.0.pyz .\output\evidence_pack.attested.json --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json
+python -I .\dist\assay-verify-0.5.0.pyz .\output\evidence_pack.attested.json --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json
 ```
 
 The package is an independently installable Python library and command line
@@ -461,8 +461,8 @@ Run on 10 December 2026 with Python 3.14 on macOS:
 
 | Path | Purpose |
 |---|---|
-| `diffusionledger.py` | Compatibility script/import facade. |
-| `diffusionledger_core` | Reusable deterministic modules, optional adapters and installed resources. |
+| `assay.py` | Compatibility script/import facade. |
+| `assay_core` | Reusable deterministic modules, optional adapters and installed resources. |
 | `data` | Contains synthetic aggregate usage and cycle time inputs. `data/quality_comparison` adds a quality input and a comparison cohort. |
 | `data/scenarios` | Seeded synthetic enterprise scenarios, results and robustness counts. |
 | `golden` | Contains the expected evidence pack output for the demonstration data and for `data/quality_comparison`. |
@@ -512,10 +512,10 @@ Run these commands from the repository root using PowerShell.
 | Minute | Action | Command | Demonstration point |
 |---|---|---|---|
 | 0 to 1 | Show aggregate files and declared measurement thresholds first. | `Get-Content .\data\usage_aggregates.csv; Get-Content .\data\cycle_time_aggregates.csv; Get-Content .\data\baseline_plan.json` | No person records or prompt content enter processing. |
-| 1 to 2 | Run the bounded evidence agent locally using Python. | `python .\diffusionledger.py analyse --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json --output .\output` | Privacy gates execute before calculations and narrative rendering. |
+| 1 to 2 | Run the bounded evidence agent locally using Python. | `python .\assay.py analyse --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json --output .\output` | Privacy gates execute before calculations and narrative rendering. |
 | 2 to 3 | Open the generated finance review evidence pack immediately. | `Get-Content .\output\evidence_pack.md` | Usage rose while cycle time fell, without causal claims. |
-| 3 to 4 | Run the visible privacy refusal against undersized cohorts. | `Remove-Item .\output\refused -Recurse -Force -ErrorAction SilentlyContinue; python .\diffusionledger.py analyse --usage .\data\refusal\usage_undersized.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json --output .\output\refused; $LASTEXITCODE; Test-Path .\output\refused` | A cohort containing nine people stops the entire run. |
-| 4 to 5 | Record and verify one finance reviewer decision. | `python .\diffusionledger.py attest --pack .\output\evidence_pack.json --reviewer-role finance_reviewer --reviewer-reference FIN_REVIEWER_01 --decision revise --review-date 2026-09-01 --reason-code quality_evidence_required --output .\output\evidence_pack.attested.json; python .\diffusionledger.py verify --pack .\output\evidence_pack.attested.json` | Human reviewers retain authority over every reported value. |
+| 3 to 4 | Run the visible privacy refusal against undersized cohorts. | `Remove-Item .\output\refused -Recurse -Force -ErrorAction SilentlyContinue; python .\assay.py analyse --usage .\data\refusal\usage_undersized.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json --output .\output\refused; $LASTEXITCODE; Test-Path .\output\refused` | A cohort containing nine people stops the entire run. |
+| 4 to 5 | Record and verify one finance reviewer decision. | `python .\assay.py attest --pack .\output\evidence_pack.json --reviewer-role finance_reviewer --reviewer-reference FIN_REVIEWER_01 --decision revise --review-date 2026-09-01 --reason-code quality_evidence_required --output .\output\evidence_pack.attested.json; python .\assay.py verify --pack .\output\evidence_pack.attested.json` | Human reviewers retain authority over every reported value. |
 
 ## Optional model narration
 
@@ -525,7 +525,7 @@ their deterministic renderings, and may return only a list of those IDs.
 Pass one approved local command through the explicit option.
 
 ```powershell
-python .\diffusionledger.py analyse --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json --output .\output --narrative-command "python .\tools\mock_narrator.py"
+python .\assay.py analyse --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json --output .\output --narrative-command "python .\tools\mock_narrator.py"
 ```
 
 The command must invoke a local Python script through the active Python
@@ -671,7 +671,7 @@ python -m unittest discover -s tests -v
 Run the deterministic evidence generation command locally using Python.
 
 ```powershell
-python .\diffusionledger.py analyse --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json --output .\output
+python .\assay.py analyse --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json --output .\output
 ```
 
 ## Licence
