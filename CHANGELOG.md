@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- `SKILL.md`, so Claude Code can load Assay as the `asterward-assay` skill from a
+  clone in its skills folder. It carries the same rules as
+  `agent/assay.agent.md`. No evidence or calculation code changes.
+
 ### Changed
 
 - The product is renamed from Diffusion Ledger to Assay. The package is
