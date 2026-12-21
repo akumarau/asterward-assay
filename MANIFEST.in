@@ -1,4 +1,4 @@
-include README.md LICENSE AGENTS.md requirements.txt CHANGELOG.md
+include README.md LICENSE AGENTS.md SKILL.md requirements.txt CHANGELOG.md
 recursive-include agent *.md
 recursive-include .github/agents *.md
 recursive-include docs *.md *.svg *.excalidraw
